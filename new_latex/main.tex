@@ -1,393 +1,1337 @@
-\documentclass[10pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 
 \usepackage[margin=2cm]{geometry}
 \usepackage{mymath}
+
 
 
 \pagestyle{empty}
 
 \begin{document}
 
-% \textbf{Title: }
-% Schrödinger Bridge Problem with Dynamic of Kinetically-Interacting Particle  \\
-% \textbf{Name: } Pethai N. (6680739) \\
-% \textbf{Advisor: } Prof. Chatchawan P. \\
+  \linespacing{1.2}
+  \tableofcontents
 
-
-% \clearpage
-
-
-
-% \section*{Abstract}
-%     This thesis concerns an Schrödinger Bridge problem which seeks an optimal
-%     redistribution of interacting Brownian particles from observed initial to 
-%     terminal distributions. Specifically, the dynamic is of reflected 
-%     mean-field type on punctured interior, bounded domain $\cD \subset \bR^d$. 
-
-
-% \section*{Introduction}
-
-%     From now on, the abbreviation SB will referes to dynamic type, unless state otherwise. 
-
-%     \paragraph{Breif History of the Schrödinger Bridge Problem}
-
-
-
-%     \paragraph{Thesis Work Summary}
+  \linespacing{1.77}
 
 
 % \section{Background Materials}
 
-
-% \subsection{Existing results in SB} % 2 p
-
-%     \paragraph{Entropically Regularized SB}
-%     \paragraph{Structure Solution}
-%     \paragraph{Sinkhorn Recursion} (IPFP)
-    
-% \subsection{Numerical Method for SB} % 1 p 
-
-% \subsection{System of dynamically-Interacting Particles} % 1p
+%     \subsection{Schrödinger Bridge Problems}
+%     \subsection{Mean-Field dynamic and Control Problems}
 
 
-% \section{Problem Formulation}
-
-
-
-% \section{Fixed-Point Scheme}
-
-% In is note that the fixed-point scheme is also similar to widely adopted scheme
-% in solving coupled MFG. And additionally mirror the scheme given in [] which main 
-% difference being, instead of having 1-loop, they compose 3 nested structure.
-%  With additional
-
-
-% As noted in \cite{calzola2023_SL_hjb_reflect}, even through SL scheme is unconditionally
-% stable, the inverse CFL condition is required to ensure stability of the system in the 
-% presence of Neuman boundaries. The spatial interpolation error 
-% $ \mathcal{O}\left( \Delta x^{2}\right)$ must be dominated by termporal 
-% reflection step $ \mathcal{O}( \Delta t)$ otherwise, for too small 
-% $ \Delta t$ relative to $ \Delta x^{2}$ the reflection error accumulate over time steps.
-% $\Delta t^{2} /\Delta x\rightarrow 0$ as $ (\Delta x,\Delta t)\rightarrow 0$
-
-
-
-% \section{High-Dimensional Problems}
+\section*{Abstract}
+My work investigates numerical approach to entropic optimal transport problem which
+seeks optimal time-evolution from unknown initial distribution to terminal ones. 
+The dynamic is nonlinear, density-dependent drift with normal Skhorkhod reflection
+defined on bounded domain $\mathcal{D} \subset \mathbb{R}^{d}$, ($d=1,2,3$).
+It is known that its 1st-order optimality which is characterized by system of 
+forward-backward partial-integro differential equations which is nonlinear and nonlocal.
+To solve such system, the Picard-Sinkhorn recursion is adopted with exact marginal constrants
+are imposed, along with Semi-Lagrangian discretization on finite element. Its numerical experiments
+are given and shown to perform efficiently. 
 
 
 
 
-% \paragraph{Generalizing the SOC formulation}
-%     This section interprete the SOC reformulation as a special case planning-MFG system whose 
-%     cost functional is restricted to quadratic kinetic. The natural extension is to consider, 
-%     nonsymmetric, translation-invariant interacting kernel with additional cost term. The 
-%     advantage of fixed-point algorithm is it can be directly applied with minor modification. 
+\section{Introduction}
+
+In 1931, Schr\"odinger considered a cloud of independent Brownian particles
+whose spatial distribution is observed at two different times. Suppose the
+particles start with distribution $\mu_{\mathrm{init}}$, but at a later time
+$T$ their observed distribution $\mu_{\mathrm{targ}}$ differs from the one
+predicted by the heat equation. Given these two observations, how did the
+cloud most likely evolve in between? In modern terms, the Schr\"odinger bridge
+(SB) problem seeks a path law $\mathbb{P}$ with the prescribed endpoint
+marginals that minimizes the relative entropy
+$H(\mathbb{P} \mid \mathbb{R})$ with respect to a reference law $\mathbb{R}$.
+For independent particles, relative entropy is the large-deviation rate
+function for their empirical path measure. Its minimization therefore gives a
+precise meaning to the most likely evolution of the
+cloud~\cite{Leonard2014_SurveySchrodingerOT,Chen2021_SinkhornMongeSchrodingerBridge}.
+
+For a fixed Markov reference, the computational problem is well studied. The
+bridge can be represented by two potentials, one propagated backward from the
+terminal time and the other forward from the initial time. Their product gives
+the density at each time, and the prescribed marginals determine how the two
+potentials are coupled at the endpoints. This leads naturally to a Sinkhorn
+iteration, which alternately rescales the potentials at the two endpoints.
+Under suitable positivity bounds on the reference kernel, the resulting map is a
+contraction in the Hilbert projective
+metric~\cite{Chen2016_EntropicHilbertMetric}.
+
+Two features of the particle systems considered here change this picture.
+First, particles may be confined to a bounded region. A particle moving through
+a narrow channel, for instance, cannot cross its walls. We model this
+constraint by Skorokhod normal reflection on the boundary, as in the reflected
+SB problem studied in~\cite{Caluya2021_ReflectedSBPathConstraints}. Second, the
+drift of a particle may depend on the surrounding population through attractive
+or repulsive forces. As the number of weakly interacting particles grows, it is
+natural to describe their collective motion through a McKean--Vlasov diffusion,
+whose drift depends on its current law. In the associated mean-field bridge
+problem, the entropy then takes the form
+$H(\mathbb{P} \mid \Gamma_{\mathbb{P}})$, where the drift of the reference law
+$\Gamma_{\mathbb{P}}$ is evaluated along the marginal flow of $\mathbb{P}$
+itself~\cite{Backhoff2020_MeanFieldSBTheory,Hernandez2024_PropagationChaosMFSB}.
+The large-deviation interpretation for weakly interacting systems is discussed
+in~\cite{Fischer2014_LargeDevRateEmpiricalMeasures}. For reflected particles,
+\cite{Chen2024_LargeDevReflectedParticles} establishes a large-deviation
+principle for the empirical measure under suitable assumptions on the dynamics
+and the domain.
+
+\subsection{Objectives, Scopes, and Summary}
+
+
+The following summarize this work:
+\begin{itemize}
+    \item Using Picard-Sinkhorn type recursion with Semi-Lagrangian scheme, which preserves exact 
+        adjointness property of FB-PDEs. This renders it computationally robust, and handles well
+        for problem wite complex geometry. 
+    \item \textit{The 1st-order optimality condition are given, proven convergence related, consistence, stability
+            of the scheme. (Ongoing)}
+    \item Numerical experiments on one and two dimensions are given, along with extensive analysis.
+\end{itemize}
+
+\subsection{Acknowledgement}
+
+\subsection{Literature Review}
+
+    \cite{Caluya2021_ReflectedSBPathConstraints} selects the reference process to~be
+    a reflected It\^o diffusion, where its optimality system is supplemented by
+    Neumann and Robin boundary conditions and efficiently solved by proximal
+    recursion. Similarly, \cite{Deng2024_ReflectedSBGenerative} derives
+    probabilistic forward-backward SDEs and demonstrates their scalability in
+    generative modeling. In~\cite{Eldesoukey2026_GeneralizedSinkhornMFSB}, a
+    nested loop of Picard iteration is proposed for partial-integro FB-PDEs by
+    freezing the nonlinear term so that the innermost loop is treated as regular
+    Sinkhorn updates, and local contraction in~the Hilbert metric is proved. It~is
+    then shown to~work efficiently in~the dynamics of inertial interacting
+    systems~\cite{Eldesoukey2026_SecondOrderPartialMFSB}, Cucker-Smale dynamics,
+    and Morse attraction-repulsion~\cite{Eldesoukey2026_KineticSwarmingSB}.
+    \cite{Liu2024_ReflectedSB_PDEOptimization} incorporates FEM for reflected
+    It\^o-diffusion SB on complex geometric maze obstacles.
+    \cite{Benamou2019_EntropyVariationalMFG} shows the equivalence between
+    variational quadratic MFGs and an entropy minimization problem on path space,
+    and proves $\Gamma$-convergence of the time discretization, which is then
+    solved by multi-marginal Sinkhorn (a~proximal method) with efficiency in
+    solving time-varying interior obstacles.
+    Related to~entropic planning MFGs, \cite{Orrieri2019_VariationalMFGPlanning}
+    establishes existence and uniqueness of weak solutions for first-order
+    planning problems. \cite{Achdou2012_MFGPlanningNumerics} adopts
+    finite-difference discretization and reformulates the problem as~a
+    constrained minimization where the terminal marginal is enforced.
+    \cite{Ringh2022_GraphSinkhornTensor} handles multi-species potential planning
+    MFGs with graph-structured tensor optimization, where the algorithm is based
+    on coordinate ascent in~the Lagrangian dual with proven global convergence
+    under mild assumptions. \cite{Chen2024_DensityControlInteracting}
+    time-discretizes interacting agents of multiple species and solves it~using
+    a~generalized proximal algorithm with a~guaranteed sublinear convergence rate.
+    \cite{Rapakoulias2023_DiscreteCovarianceSDP, Rapakoulias2025_MeanFieldSBGMM}
+    formulate a~discrete-time problem where chance constraints are used to~impose
+    spatial boundaries with Gaussian mixture marginal constraints.
+    \cite{Hernandez2026_OptimalTransportMcKeanVlasov} studies entropic
+    McKean-Vlasov transport with a~general cost functional. See also
+    \cite{Orrieri2019_VariationalMFGPlanning, DePascale2024_VariationalMultiPopulationMFG}.
+
+\section{Preliminary Materials}
+
+    The first part concern classical static and dynamic Schrödinger Bridge problem 
+    on $\mathbb{R}^{d}$ with standard Wiener reference process. The results are borowed 
+    mostly from~\cite{Leonard2014_SurveySchrodingerOT,Benamou2000_ComputationalFluidMongeKantorovich,
+    Chen2021_SinkhornMongeSchrodingerBridge,Nutz2021_IntroEntropicOptimalTransport,
+    Gentil2017_AnalogyOptimalTransportMinimalEntropy}. 
+    The next subsection discusses mean-field dynamic 
+    from $N$-finite particle systems, and motivates the nonconvex costs 
+    $\mathbb{P}\rightarrow \mathrm{H}(\mathbb{P} \parallel \Gamma _{\mathbb{P}})$. 
+    The results regarding existence and uniqueness, or related standard assumption 
+    for SDEs to be well-posedness are given minimally or excluded altogether. 
+
+    \paragraph{Settings}
+
+    Let $\cT=[0,T]$, $E=\bR^d$, and $\Omega=C(\cT;E)$, equipped with its Borel
+    $\sigma$-algebra and canonical filtration $\bF=(\cF_t)_{t\in\cT}$. The
+    canonical process is $X_t(\omega)=\omega(t)$. For a probability measure $\bP$
+    on $\Omega$, write $\bP_{t_1,\ldots,t_k}=(X_{t_1},\ldots,X_{t_k})_\#\bP$; in
+    particular, $\bP_t=(X_t)_\#\bP$. For probability measures $\mu,\nu$ on $E$,
+    let $\Pi(\mu,\nu)=\{\pi\in\mathscr{P}(E\times E):(\mathrm{pr}_1)_\#\pi=\mu,\;
+    (\mathrm{pr}_2)_\#\pi=\nu\}$ denote their set of couplings. For probability
+    measures $\mu,\nu$ on the same measurable space $S$, their relative entropy is
+    $D_{\mathrm{KL}}(\mu\Vert\nu)=\int_S\log(\mathrm{d}\mu/\mathrm{d}\nu)\,
+    \mathrm{d}\mu$ if $\mu\ll\nu$, and $+\infty$ otherwise. Relative entropy is
+    nonnegative and jointly convex in its arguments, but is generally not symmetric
+    \cite{Nutz2021_IntroEntropicOptimalTransport}.
+    Consider the time-dependent diffusion $\mathrm{d}X_t=b(t,X_t)\dt+
+    \sqrt{2\kappa}\,\mathrm{d}W_t$, where $\kappa>0$. Its generator acts on smooth
+    test functions as $\cG_t h=b(t,\cdot)\cdot\grad h+\kappa\lap h$, and its
+    formal adjoint is $\cG_t^\dagger q=-\grad\cdot(b(t,\cdot)q)+\kappa\lap q$.
+    Assume that the diffusion admits transition probabilities $P_{s,t}(x,\mathrm{d}y)$
+    for $0\leq s\leq t\leq T$. For a bounded measurable function $h$, define the
+    backward evolution family by $(\cP_{s\to t}h)(x)=\E_{s,x}[h(X_t)]=
+    \int_E h(y)P_{s,t}(x,\mathrm{d}y)$, where $\E_{s,x}$ means that the diffusion
+    starts from $X_s=x$. Its adjoint acts on measures by
+    $\int_E h\,\mathrm{d}(\cP_{s\to t}^\dagger\mu)=\int_E\cP_{s\to t}h\,\mathrm{d}\mu$.
+    When $P_{s,t}(x,\mathrm{d}y)=p(s,x;t,y)\dy$ and $\mu(\mathrm{d}x)=q(x)\dx$,
+    this reads $\textstyle (\cP_{s\to t}^\dagger q)(y)=\int_E p(s,x;t,y)q(x)\dx.$
+    Thus, if $\bQ$ is the law of the diffusion with initial density $q_0$, then
+    $q_t=\cP_{0\to t}^\dagger q_0$ and $\bQ_{0,T}(\dx,\dy)=q_0(x)p(0,x;T,y)\dx\dy$.
+    In the special case $b=0$, the transition density is
+    $p(s,x;t,y)=[4\pi\kappa(t-s)]^{-d/2}\exp[-\abs{y-x}^2/(4\kappa(t-s))]$,
+    for $s<t$.
+
+
+\subsection{Classical EOT and SB problems}
+
+Given a known reference measure $\mathbb{Q}$, and
+$\mu_{\mathrm{init}}, \mu_{\mathrm{targ}} \in \mathcal{P}(\mathbb{R}^{d})$,
+the dynamic and static Schr\"odinger bridge (SB) problems are
+\begin{equation}\label{eq:sb-dyn}
+J_{\mathrm{sb\text{-}dyn}}^{*}
+= \inf_{\substack{\mathbb{P} \in \mathcal{P}(\Omega) \\ \mathbb{P}_{0} = \mu_{\mathrm{init}},\ \mathbb{P}_{T} = \mu_{\mathrm{targ}}}}
+D_{\mathrm{KL}}(\mathbb{P} \parallel \mathbb{Q}),
+\end{equation}
+where $\mathbb{P}_{t}$ is the time-$t$ pushforward marginal of $\mathbb{P}$.
+The minimizer $\mathbb{P}^{*}$ of \eqref{eq:sb-dyn}---or its marginal flow
+$\rho^{*} = (\rho_{t}^{*})_{t \in [0,T]}$ connecting $\mu_{\mathrm{init}}$ to
+$\mu_{\mathrm{targ}}$---is referred to as the \emph{bridge} or
+\emph{entropic interpolation}. Note that $\mathbb{Q}$ is not assumed to be a
+reversible Wiener measure. Its static SB counterpart is
+\begin{equation}\label{eq:sb-static}
+J_{\mathrm{sb\text{-}static}}^{*}
+= \inf_{\pi \in \Pi(\mu_{\mathrm{init}}, \mu_{\mathrm{targ}})}
+D_{\mathrm{KL}}(\pi \parallel \mathbb{Q}_{0,T}).
+\end{equation}
+Let $\mathbb{P}^{x,y} \coloneq \mathbb{P}(\cdot \mid X_{0} = x, X_{T} = y)$.
+Disintegrating an admissible path measure as
+$\mathbb{P}(d\omega) = \mathbb{P}^{x,y}(d\omega)\,\mathbb{P}_{0,T}(dx,dy)$,
+the chain rule for relative entropy yields the decomposition
+\begin{equation}\label{eq:sb-chain-rule}
+{\textstyle D_{\mathrm{KL}}(\mathbb{P} \parallel \mathbb{Q})
+= D_{\mathrm{KL}}(\mathbb{P}_{0,T} \parallel \mathbb{Q}_{0,T})
++ {\textstyle\int}_{E \times E}
+D_{\mathrm{KL}}\!\left(\mathbb{P}^{x,y} \parallel \mathbb{Q}^{x,y}\right)
+\mathbb{P}_{0,T}(dx,dy),}
+\end{equation}
+which shows that
+$D_{\mathrm{KL}}(\mathbb{P} \parallel \mathbb{Q}) \geqslant D_{\mathrm{KL}}(\mathbb{P}_{0,T} \parallel \mathbb{Q}_{0,T})$
+by nonnegativity of relative entropy, with equality if and only if
+$\mathbb{P}^{x,y} = \mathbb{Q}^{x,y}$ $\mathbb{P}_{0,T}$-a.e. In other
+words, for a fixed endpoint coupling, the optimal $\mathbb{P}^{*}$ retains
+the conditional path law of $\mathbb{Q}$, i.e.,
+$\mathbb{P}^{*}(d\omega) = \mathbb{Q}^{x,y}(d\omega)\,\pi^{*}(dx,dy)$ where
+$\pi^{*}$ solves \eqref{eq:sb-static}. By strict convexity, the minimizer is
+unique whenever the infimum is finite under standard regularity assumptions.
+Introducing the dual variables (Schr\"odinger potentials)
+$\varphi \in L^{1}(\mu_{\mathrm{init}})$ and
+$\hat{\varphi} \in L^{1}(\mu_{\mathrm{targ}})$, the dual formulation of
+\eqref{eq:sb-dyn} is given in~\cite{Leonard2014_SurveySchrodingerOT} by
+\begin{equation}\label{eq:sb-dual}
+\begin{aligned}
+J_{\mathrm{sb\text{-}dyn\text{-}dual}}^{*}
+&= \sup_{\varphi, \hat{\varphi}}
+\bigl\{
+\mu_{\mathrm{init}}(\varphi) + \mu_{\mathrm{targ}}(\hat{\varphi})
+- \log\mathbb{E}^{\mathbb{Q}_{0,T}}\!\left[e^{\varphi(X_{0}) + \hat{\varphi}(X_{T})}\right]
+\bigr\}, \\
+&= \sup_{\hat{\varphi}}
+\bigl\{
+\mu_{\mathrm{targ}}(\hat{\varphi})
+- \mu_{\mathrm{init}}\!\left(\log \mathcal{P}_{0\to T} e^{\hat{\varphi}}\right)
+\bigr\},
+\end{aligned}
+\end{equation}
+where the second identity uses the Markov property and endpoint dependence:
+\begin{equation}\label{eq:sb-endpoint-integral}
+{\textstyle -\log{\textstyle\int}_{\Omega} e^{\varphi(X_{0}) + \hat{\varphi}(X_{T})}\,d\mathbb{Q}
+= -\log{\textstyle\int}_{E \times E} e^{\varphi(x) + \hat{\varphi}(y)}\,\mathbb{Q}_{0,T}(dx,dy).}
+\end{equation}
+By the Donsker--Varadhan variational principle (see, e.g., Lemma~1.3
+in~\cite{Nutz2021_IntroEntropicOptimalTransport}),
+$D_{\mathrm{KL}}(\mu \parallel \nu) \geqslant \mu(\Phi) - \log\mathbb{E}^{\nu}[e^{\Phi}]$
+with equality if and only if $d\mu/d\nu \propto e^{\Phi}$. Applying this with
+$\Phi = \varphi + \hat{\varphi}$ and $\mu \in \Pi(\mu_{\mathrm{init}}, \mu_{\mathrm{targ}})$
+gives $J_{\mathrm{sb\text{-}static}}^{*} \geqslant J_{\mathrm{sb\text{-}dyn\text{-}dual}}^{*}$;
+under standard assumptions, strong duality holds and the supremum is attained
+by potentials $(\varphi^{*}, \hat{\varphi}^{*})$ unique up to
+$(\varphi^{*} + c, \hat{\varphi}^{*} - c)$. Setting
+$f = e^{\varphi^{*}}$ and $g = e^{\hat{\varphi}^{*}}$, the solutions to
+\eqref{eq:sb-dyn} and \eqref{eq:sb-static} take the product form
+\begin{equation}\label{eq:sb-factorization}
+d\mathbb{P}^{*}(\omega) = f(X_{0})\,g(X_{T})\,d\mathbb{Q}(\omega), \qquad
+\pi^{*} = (f \otimes g)\,\mathbb{Q}_{0,T}.
+\end{equation}
+Conversely, any measure of the form \eqref{eq:sb-factorization} with
+marginals $\mu_{\mathrm{init}}$ and $\mu_{\mathrm{targ}}$ is optimal.
+
+Defining $\varphi_{t} = \mathcal{P}_{t\to T} g$ and
+$\hat{\varphi}_{t} = \mathcal{P}_{0\to t}^{\dagger} f$ for $t \in [0,T]$, the
+bridge has marginal density $\rho_{t}^{*} = \varphi_{t}\hat{\varphi}_{t}$ for
+all $t$, where $\varphi$ and $\hat{\varphi}$ solve the backward and forward
+Kolmogorov equations (the \emph{Schr\"odinger bridge system}):
+\begin{equation}\label{eq:sb-pde-system}
+\partial_{t}\varphi + \mathcal{G}\varphi = 0, \qquad
+-\partial_{t}\hat{\varphi} + \mathcal{G}^{\dagger}\hat{\varphi} = 0, \qquad
+\rho_{0} = \varphi_{0}\hat{\varphi}_{0}, \qquad
+\rho_{T} = \varphi_{T}\hat{\varphi}_{T}.
+\end{equation}
+Conversely, any positive solution of \eqref{eq:sb-pde-system} defines the
+bridge via $\rho_{t} = \varphi_{t}\hat{\varphi}_{t}$ uniquely up to
+$(\varphi, \hat{\varphi}) \mapsto (c\varphi, \hat{\varphi}/c)$. This follows
+directly from \eqref{eq:sb-factorization} and the Markov property of
+$\mathbb{Q}$:
+\begin{equation}\label{eq:sb-marginal-markov}
+\begin{aligned}
+\mathbb{P}_{t}^{*}(dx)
+&= \mathbb{E}^{\mathbb{Q}}\!\left[f(X_{0})\,g(X_{T}) \;\middle|\; X_{t} = x\right]\mathbb{Q}_{t}(dx) \\
+&= \underbrace{\mathbb{E}^{\mathbb{Q}}\!\left[f(X_{0}) \;\middle|\; X_{t} = x\right]}_{\hat{\varphi}_{t}(x)}
+\cdot
+\underbrace{\mathbb{E}^{\mathbb{Q}}\!\left[g(X_{T}) \;\middle|\; X_{t} = x\right]}_{\varphi_{t}(x)}
+\,\mathbb{Q}_{t}(dx).
+\end{aligned}
+\end{equation}
+Although \eqref{eq:sb-pde-system} is linear, the coupling through the
+endpoint product constraints complicates standard PDE solvers---a difficulty
+addressed by Sinkhorn scaling.
+
+Now consider the stochastic control (Benamou--Brenier) formulation of
+entropic optimal transport~\cite{Benamou2000_ComputationalFluidMongeKantorovich}.
+By Girsanov's theorem, when $\mathbb{Q}$ is induced by the reference
+diffusion, there exists an $\mathbb{F}$-predictable control
+$\alpha \in L^{2}$ such that the Radon--Nikodym derivative process is
+\begin{equation}\label{eq:girsanov-rn}
+{\textstyle Z \coloneq \frac{d\mathbb{P}}{d\mathbb{Q}}
+= \frac{d\mathbb{P}_{0}}{d\mathbb{Q}_{0}}(X_{0})
+\exp\!\left({\textstyle\int}_{0}^{T} \alpha_{s}^{\top}\,dW_{s}
+- \frac{1}{2}{\textstyle\int}_{0}^{T}\norm{\alpha_{s}}^{2}\,ds\right),}
+\end{equation}
+and $dW_{t}^{\mathbb{P}} = dW_{t} - \alpha_{t}\,dt$ is a $\mathbb{P}$-Wiener
+process under which the controlled state satisfies
+\begin{equation}\label{eq:sb-controlled-sde}
+dX_{t} = \bigl[b(t,X_{t}) + \sqrt{2\kappa}\,\alpha_{t}\bigr]\,dt
++ \sqrt{2\kappa}\,dW_{t}^{\mathbb{P}}.
+\end{equation}
+Furthermore, the relative entropy satisfies
+\begin{equation}\label{eq:sb-kl-energy}
+{\textstyle D_{\mathrm{KL}}(\mathbb{P} \parallel \mathbb{Q})
+= D_{\mathrm{KL}}(\mathbb{P}_{0} \parallel \mathbb{Q}_{0})
++ \frac{1}{4\kappa}\,\mathbb{E}^{\mathbb{P}}\!\left[{\textstyle\int}_{0}^{T}\norm{\alpha_{t}}^{2}\,dt\right].}
+\end{equation}
+Assuming a Markovian feedback control $\alpha_{t} = \alpha(t,X_{t})$ and
+$D_{\mathrm{KL}}(\mu_{\mathrm{init}} \parallel \mathbb{Q}_{0}) = 0$, the
+stochastic optimal control formulation of \eqref{eq:sb-dyn} is
+\begin{equation}\label{eq:sb-soc}
+{\textstyle J_{\mathrm{sb\text{-}soc}}^{*}
+= \inf_{(\rho,\alpha)} \frac{1}{4\kappa}\,{\textstyle\int}_{0}^{T}{\textstyle\int}_{E}\norm{\alpha(t,x)}^{2}\,\rho_{t}(x)\,dx\,dt
+\quad\text{subject to}\quad
+\partial_{t}\rho + \mathcal{G}_{\alpha}^{\dagger}\rho = 0,\ \rho_{0} = \mu_{\mathrm{init}},\ \rho_{T} = \mu_{\mathrm{targ}},}
+\end{equation}
+where $\mathcal{G}_{\alpha}$ is the generator associated with
+\eqref{eq:sb-controlled-sde} and the Fokker--Planck constraint holds in the
+weak sense.
+
+For any $\eta \in \mathcal{C}^{1,2}$ satisfying
+$\partial_{t}\eta + \mathcal{G}_{\alpha}\eta + \kappa\norm{\nabla\eta}^{2} \leqslant 0$:
+(1) $\eta$ gives a lower bound on every feasible control cost, i.e.,
+$J_{\mathrm{sb\text{-}soc}}^{*} \geqslant \mu_{\mathrm{targ}}(\eta_{T}) - \mu_{\mathrm{init}}(\eta_{0})$;
+(2) if $\psi$ solves the corresponding Hamilton--Jacobi--Bellman (HJB)
+equation, equality holds with $\alpha^{*} = \sqrt{2\kappa}\,\nabla\psi$ and
+optimal drift $b^{*} = b + 2\kappa\nabla\psi$; and
+(3) setting $\varphi \coloneq e^{\psi}$ and $\hat{\varphi} \coloneq \rho^{*}/\varphi$
+transforms the HJB equation into the linear backward equation
+$\partial_{t}\varphi + \mathcal{G}\varphi = 0$, recovering
+\eqref{eq:sb-pde-system} with $\psi = \log\varphi$ and $\rho^{*}$ solving
+the forward Fokker--Planck equation with drift $b + 2\kappa\nabla\log\varphi$.
+
+\subsection{Sinkhorn Scaling}
+
+Evaluating \eqref{eq:sb-factorization} and \eqref{eq:sb-marginal-markov} at
+$t = 0, T$ yields the endpoint fixed-point conditions
+(see~\cite{Leonard2014Survey}, Theorem~2.9):
+\begin{equation}\label{eq:sinkhorn-cont-system}
+\begin{cases}
+f_{0}\,(\mathcal{P}_{0\to T} g_{T})\,d\mathbb{Q}_{0} = d\mu_{\mathrm{init}},
+& \mathbb{Q}_{0}\text{-a.e.}, \\
+g_{T}\,(\mathcal{P}_{0\to T}^{\dagger} f_{0})\,d\mathbb{Q}_{T} = d\mu_{\mathrm{targ}},
+& \mathbb{Q}_{T}\text{-a.e.},
+\end{cases}
+\end{equation}
+which motivate the alternating \emph{Sinkhorn iteration}:
+\begin{equation}\label{eq:sinkhorn-cont-iter}
+f_{0}^{n+1} = \frac{d\mu_{\mathrm{init}}/d\mathbb{Q}_{0}}{\mathcal{P}_{0\to T} g_{T}^{n}}, \qquad
+g_{T}^{n+1} = \frac{d\mu_{\mathrm{targ}}/d\mathbb{Q}_{T}}{\mathcal{P}_{0\to T}^{\dagger} f_{0}^{n+1}}.
+\end{equation}
+
+This structure is clearest on a finite state space. Let
+$Q \in \mathbb{R}_{+}^{m \times n}$ be the joint probability matrix with
+$Q_{ij} = \mathbb{Q}(X_{0} = x_{i}, X_{T} = y_{j})$, and let
+$\mu_{0} \in \mathbb{R}_{+}^{m}$ and $\mu_{1} \in \mathbb{R}_{+}^{n}$ be
+probability vectors. The discrete static SB problem is
+\begin{equation}\label{eq:sinkhorn-discrete-primal}
+{\textstyle \inf_{M \geqslant 0} {\textstyle\sum}_{i,j} M_{ij}\log\frac{M_{ij}}{Q_{ij}}
+\quad\text{subject to}\quad
+M\mathbf{1}_{n} = \mu_{0},\ \ M^{\top}\mathbf{1}_{m} = \mu_{1},}
+\end{equation}
+whose first-order optimality condition gives
+$M_{ij}^{*} = Q_{ij} e^{\alpha_{i}} e^{\beta_{j} - 1}$ in terms of dual
+multipliers $\alpha, \beta$. Absorbing the exponentials into positive scaling
+vectors $f \in \mathbb{R}_{+}^{m}$ and $g \in \mathbb{R}_{+}^{n}$ gives
+$M_{ij}^{*} = f_{i} Q_{ij} g_{j}$, or in matrix/Hadamard form,
+\begin{equation}\label{eq:sinkhorn-discrete-opt}
+M^{*} = \operatorname{diag}(f)\,Q\,\operatorname{diag}(g), \qquad
+f \odot (Qg) = \mu_{0}, \qquad
+g \odot (Q^{\top} f) = \mu_{1}.
+\end{equation}
+Sinkhorn scaling enforces the two marginal constraints alternately via
+\begin{equation}\label{eq:sinkhorn-discrete-iter}
+f^{n+1} = \mu_{0} \oslash (Qg^{n}), \qquad
+g^{n+1} = \mu_{1} \oslash (Q^{\top} f^{n+1}), \qquad
+M^{n+1} = \operatorname{diag}(f^{n+1})\,Q\,\operatorname{diag}(g^{n+1}).
+\end{equation}
+Under positivity assumptions on $Q, \mu_{0}, \mu_{1}$, the Sinkhorn iterates
+converge geometrically to $M^{*}$ uniquely up to scaling
+$(f, g) \mapsto (cf, g/c)$.
+
+\begin{remark}\label{rem:sinkhorn-2x2-example}
+Take
+\begin{equation}\label{eq:sinkhorn-2x2-data}
+Q = \begin{pmatrix} 0.4 & 0.1 \\ 0.1 & 0.4 \end{pmatrix}, \qquad
+\mu_{0} = \begin{pmatrix} 0.6 \\ 0.4 \end{pmatrix}, \qquad
+\mu_{1} = \begin{pmatrix} 0.3 \\ 0.7 \end{pmatrix}, \qquad
+g^{0} = \begin{pmatrix} 1 \\ 1 \end{pmatrix}.
+\end{equation}
+At the first step ($n = 1$), the row scaling gives
+\begin{equation}\label{eq:sinkhorn-2x2-step1}
+f^{1} = \mu_{0} \oslash (Qg^{0}) = \begin{pmatrix} 1.2 \\ 0.8 \end{pmatrix}, \qquad
+\operatorname{diag}(f^{1})\,Q = \begin{pmatrix} 0.48 & 0.12 \\ 0.08 & 0.32 \end{pmatrix},
+\end{equation}
+whose row sums match $\mu_{0}$ while its column sums are
+$(0.56, 0.44)^{\top}$. The column update then yields
+\begin{equation}\label{eq:sinkhorn-2x2-step2}
+g^{1} = \begin{pmatrix} 0.3/0.56 \\ 0.7/0.44 \end{pmatrix}, \qquad
+M^{(1)} \approx \begin{pmatrix} 0.25714 & 0.19091 \\ 0.04286 & 0.50909 \end{pmatrix},
+\end{equation}
+which matches the column sums $\mu_{1}$ at the expense of perturbing the row
+sums; subsequent iterations progressively restore both marginal constraints.
+\end{remark}
+
+
+
+\subsection{Mean-Field type Problems}
+This section extends the reference dynamics to the reflected
+density-dependent setting considered here. Let $E \subset \mathbb{R}^{d}$
+($d = 1, 2, 3$) be a connected domain with $\mathcal{C}^{2}$-boundary
+$\partial E$ and outward unit normal $\mathbf{n} : \partial E \to \mathbb{S}^{d-1}$.
+Given a drift $b : \mathcal{T} \times \overline{E} \times \mathcal{P}(\overline{E}) \to \mathbb{R}^{d}$,
+consider the reflected McKean--Vlasov stochastic differential equation
+\begin{equation}\label{eq:rmv-sde}
+dX_{t} = b(t, X_{t}, \mathbb{P}_{t})\,dt + \sqrt{2\kappa}\,dW_{t} - \mathbf{n}(X_{t})\,dK_{t},
+\qquad X_{0} \sim m_{0} \in \mathcal{P}(\overline{E}).
+\end{equation}
+There are two ways to interpret \eqref{eq:rmv-sde}: (1) with the marginal
+flow $(\mathbb{P}_{t})_{t \in \mathcal{T}} \subset \mathcal{P}(\overline{E})$
+prescribed exogenously, reducing it to a standard time-inhomogeneous Skorokhod
+reflection problem; or (2) with the self-consistent fixed-point constraint
+$\mathbb{P}_{t} = \operatorname{Law}(X_{t})$ for all $t \in \mathcal{T}$, which
+yields a nonlinear McKean--Vlasov SDE. Here $K$ is a continuous,
+$\mathbb{F}$-adapted process of locally bounded variation satisfying $K_{0} = 0$,
+\begin{equation}\label{eq:skorokhod-conditions}
+{\textstyle {\textstyle\int}_{0}^{T} \mathbb{1}_{E}(X_{s})\,d\abs{K}_{s} = 0,}
+\qquad
+{\textstyle \abs{K}_{t} = {\textstyle\int}_{0}^{t} \mathbb{1}_{\partial E}(X_{s})\,d\abs{K}_{s}.}
+\end{equation}
+Other reflection mechanisms also exist, such as oblique reflection along a
+non-normal boundary vector field that is non-orthogonal to $\partial E$.
+
+The motivation for \eqref{eq:rmv-sde} comes from asymptotically large
+$N$-particle systems with idiosyncratic initial law $m_{0} \in \mathcal{P}(\overline{E})$
+and independent $\mathbb{R}^{d}$-valued Wiener processes (independent of the
+initial positions):
+\begin{equation}\label{eq:n-particle-system}
+\begin{cases}
+dX_{t}^{i,N} = b(t, X_{t}^{i,N}, \mu_{t}^{N})\,dt + \sqrt{2\kappa}\,dW_{t}^{i} - \mathbf{n}(X_{t}^{i,N})\,dL_{t}^{i,N}, \\
+{\textstyle X_{0}^{i,N} = \xi^{i}, \qquad \mu_{t}^{N} = \frac{1}{N}{\textstyle\sum}_{j=1}^{N} \delta_{X_{t}^{j,N}},}
+\end{cases}
+\qquad i = 1, \dotsc, N,
+\end{equation}
+where $\mu_{t}^{N} = (X_{t})_{\sharp} L^{N}$ is the empirical marginal measure
+associated with the empirical path measure
+$L^{N} \coloneq \frac{1}{N}\sum_{i=1}^{N} \delta_{X^{i,N}} \in \mathcal{P}(\mathcal{P}(\Omega))$
+(or $\mathcal{P}(\Omega)$). As $N \to \infty$, the empirical measure $L^{N}$
+converges in law (in the Wasserstein metric) to the Dirac mass
+$\delta_{\mathbb{P}}$, where $\mathbb{P}$ is the unique law solving
+\eqref{eq:rmv-sde}, and for every fixed $k \geqslant 1$ the $k$-particle
+marginal law $\operatorname{Law}(X^{1,N}, \dotsc, X^{k,N})$ converges in
+Wasserstein distance to $\mathbb{P}^{\otimes k}$ (propagation of chaos).
+
+Heuristically, as the diffusivity vanishes ($\kappa \to 0$, and
+$\sigma \to 0$ in the interaction kernel), the law of \eqref{eq:n-particle-system}
+concentrates around its deterministic trajectory, driving the interaction term
+toward its deterministic limit and reducing the dynamics to a deterministic
+Skorokhod problem (see also~\cite{Adams2022_LargeDevExitReflectedMcKeanVlasov}).
+
+Applying It\^o's formula to an arbitrary test function
+$\eta \in \mathcal{C}^{2}(\overline{E})$ gives
+\begin{equation}\label{eq:ito-reflected-rmv}
+{\textstyle \eta(X_{t}) = \eta(X_{0}) + {\textstyle\int}_{0}^{t} \mathcal{G}_{\rho}[\eta](X_{s})\,ds + \sqrt{2\kappa}\,{\textstyle\int}_{0}^{t} \nabla\eta(X_{s})^{\top}\,dW_{s} - {\textstyle\int}_{0}^{t} \partial_{\mathbf{n}}\eta(X_{s})\,dK_{s}.}
+\end{equation}
+Under suitable integrability conditions, the process
+\begin{equation}\label{eq:rmv-martingale}
+{\textstyle M_{t} \coloneq \eta(X_{t}) - \eta(X_{0}) - {\textstyle\int}_{0}^{t} \mathcal{G}_{\rho}[\eta](X_{s})\,ds}
+\end{equation}
+is a $\mathbb{P}$-martingale. Informally, the martingale problem seeks a path
+law $\mathbb{P}$ for $X$ in \eqref{eq:rmv-sde} under which $M_{t}$ is a
+martingale for all admissible $\eta$; once $\mathbb{P}$ is obtained, a
+filtered probability space supporting a Wiener process and Skorokhod
+regulator can be constructed so that the canonical process solves
+\eqref{eq:rmv-sde}. Assuming ${\textstyle\int}_{0}^{\cdot} \nabla\eta(X_{s})^{\top}\,dW_{s}$
+is a true martingale, taking expectations with respect to
+$\mathbb{P}_{s} = \operatorname{Law}(X_{s})$ ($\mathbb{P}_{0} = m_{0}$) for
+a Neumann test function $\partial_{\mathbf{n}}\eta\big|_{\partial E} = 0$,
+and enforcing the no-flux boundary condition yields the \emph{weak
+Fokker--Planck equation}:
+\begin{equation}\label{eq:weak-fp-rmv}
+\begin{aligned}
+{\textstyle \langle \eta, \rho_{t} \rangle - \langle \eta, m_{0} \rangle}
+&= {\textstyle {\textstyle\int}_{0}^{t} \langle \mathcal{G}_{\rho}\eta, \rho_{s} \rangle\,ds} \\
+&= {\textstyle {\textstyle\int}_{0}^{t} \left[ {\textstyle\int}_{E} \eta\,\mathcal{G}_{s}^{\dagger}\rho\,dx + {\textstyle\int}_{\partial E} \bigl(\eta(b\rho - \kappa\nabla\rho)\cdot\mathbf{n} + \kappa\rho\,\partial_{\mathbf{n}}\eta\bigr)\,dS \right] ds,}
+\end{aligned}
+\end{equation}
+where the second equality follows from Green's first identity. With zero
+normal flux and homogeneous Neumann boundary data, the boundary integral
+vanishes identically. Here $\mathcal{G}^{\dagger}\rho = -\nabla\cdot(\rho\,b[\rho]) + \kappa\Delta\rho$,
+so the strong form reads
+\begin{equation}\label{eq:strong-fp-rmv}
+\begin{aligned}
+\partial_{t}\rho - \mathcal{G}_{t}^{\dagger}\rho &= 0 && \text{in } (0,T) \times E, \\
+(b\rho - \kappa\nabla\rho)^{\top}\mathbf{n} &= 0, \quad \partial_{\mathbf{n}}\eta = 0 && \text{on } (0,T) \times \partial E.
+\end{aligned}
+\end{equation}
+
+\subsection{Selected Topics in PDEs Theory}
+
+    \paragraph{Nonlinear PDEs and Fixed-Point arguement}
+
+    \paragraph{SL scheme and Finite Element discretization}
+The semi-Lagrangian (SL) method approximates a transport equation by following
+its characteristics and evaluating the transported field through spatial
+interpolation. To introduce the construction, consider first the deterministic
+backward transport equation
+\begin{equation}\label{eq:sl-transport}
+\partial_t u + b(t,x)^\top\nabla u = 0, \qquad u(T,x) = \eta(x).
+\end{equation}
+If $X_s^{t,x}$ solves $\dot X_s = b(s,X_s)$ with $X_t = x$, the chain rule
+gives $u(t,x) = u(t+\Delta t, X_{t+\Delta t}^{t,x})$. Thus the value at the
+earlier time is obtained by following the characteristic forward and
+evaluating the field at the later time.
+
+Let $\mathcal{D}_\Delta = \{x_i\}_{1\leq i\leq N_x}$ be the vertices of a
+shape-regular simplicial triangulation of mesh size $\Delta x$ on a
+polyhedral approximation of $\mathcal{D}$. Let $t_k = k\Delta t$,
+$0\leq k\leq M$, with $M\Delta t = T$. At $t_k$, a field is represented by
+its nodal coefficients $\bm\eta_k$. Its continuous reconstruction is obtained
+via the $P_1$ finite element interpolator
+\begin{equation}\label{eq:p1-interp}
+\mathcal{I}[\bm\eta_k](x) = \bm\beta(x)^\top\bm\eta_k.
+\end{equation}
+Here $\beta_i(x_j) = \delta_{ij}$, $\beta_i \geq 0$, and $\sum_i \beta_i = 1$.
+On a uniform one-dimensional grid these are the usual hat functions
+$\beta_i(x) = \max\{0, 1 - |x-x_i|/\Delta x\}$, as
+in~\cite{Carlini2015_SLDegenerateMFG}. On a triangle or tetrahedron, one uses the
+barycentric coordinates of the element containing $x$. For a sufficiently
+smooth field the interpolation error is bounded by
+$C\Delta x^2\|D^2\eta\|_\infty$. The reason for keeping the linear interpolant
+here is also practical, since each interpolated value is a convex combination
+of nearby nodal values.
+
+Approximating the characteristic by one explicit Euler step gives
+\begin{equation}\label{eq:euler-footpoint}
+y^0_{k,i} = x_i + \Delta t\,\mathbf{b}_{k,i}, \qquad
+\mathbf{b}_{k,i} = b(t_k,x_i).
+\end{equation}
+For characteristics remaining in the mesh, the backward update is
+\begin{equation}\label{eq:sl-backward-step}
+\eta_{k,i}
+= \mathcal{I}[\bm\eta_{k+1}](y^0_{k,i})
+= \sum_j \beta_j(y^0_{k,i})\eta_{k+1,j}.
+\end{equation}
+The plus sign in front of the drift comes from following the characteristic
+forward from $x_i$, although the field is propagated backward from $t_{k+1}$
+to $t_k$.
+
+For diffusion, a single characteristic point is replaced by a weighted
+collection of points. In one dimension, for
+$\partial_t u + b\partial_x u + \kappa\partial_{xx}u = 0$, put
+$y^\pm_{k,i} = y^0_{k,i} \pm \sqrt{6\kappa\Delta t}$ and take
+\begin{equation}\label{eq:1d-stencil}
+\eta_{k,i}
+= \tfrac23\mathcal{I}[\bm\eta_{k+1}](y^0_{k,i})
++ \tfrac16\mathcal{I}[\bm\eta_{k+1}](y^+_{k,i})
++ \tfrac16\mathcal{I}[\bm\eta_{k+1}](y^-_{k,i}).
+\end{equation}
+Before interpolation, the displacement has mean $\Delta t\,\mathbf{b}_{k,i}$
+and variance $2\kappa\Delta t$. These identities give the leading drift and
+diffusion terms of the interior scheme.
+
+For a reflecting boundary, an unconstrained characteristic may leave the
+domain. For a single crossing through the interior of a flat boundary face at
+$z$, with outward normal $\mathbf{n}_z$, the normal mirror correction is
+\begin{equation}\label{eq:mirror-reflection}
+\hat y = y - 2\big((y-z)^\top\mathbf{n}_z\big)\mathbf{n}_z.
+\end{equation}
+In a nonconvex domain one has to check the segment itself, since its endpoint
+may lie inside even after crossing a wall. Boundary corrections for SL schemes
+with oblique derivatives are discussed in~\cite{Calzola2023_SLObliqueBoundary}.
+Here I use geometric mirror steps to approximate normal reflection. The
+continuous Skorokhod regulator and the discrete correction are defined
+separately.
+
+For corrected points in the triangulated domain the update has matrix form
+$\bm\eta_k = \bm\Pi_k\bm\eta_{k+1}$ with $\bm\Pi_k \geq 0$ and
+$\bm\Pi_k\mathbf{1} = \mathbf{1}$. Consequently it is monotone,
+positivity-preserving and stable in maximum norm without a parabolic CFL
+restriction. For smooth data the one-step interpolation error is
+$O(\Delta x^2)$, so its accumulation over a fixed horizon generally calls for
+$\Delta x^2/\Delta t \to 0$. A boundary consistency estimate requires a
+separate analysis of the reflection rule.
+
+Finally, let $M_{\mathrm{lump}} = \operatorname{diag}(m_i)$ with
+$m_i = {\textstyle\int}\beta_i(x)\,\mathrm{d}x > 0$ on the triangulated
+domain. With respect to $\langle u,v\rangle_m = u^\top M_{\mathrm{lump}} v$,
+the adjoint propagation on nodal densities is
+\begin{equation}\label{eq:adjoint-pi}
+\bm\Pi_k^\dagger
+= M_{\mathrm{lump}}^{-1}\bm\Pi_k^\top M_{\mathrm{lump}}.
+\end{equation}
+It preserves nonnegativity and weighted mass since
+$\mathbf{1}^\top M_{\mathrm{lump}}\bm\Pi_k^\dagger\rho
+= \mathbf{1}^\top M_{\mathrm{lump}}\rho$. Thus the same matrix supplies the
+backward update on functions and an adjoint forward update on densities.
 
 
 
 
+\section{Entropic Mean-Field Transport}
+
+\subsection{Problem Formulation}
+Take $E\subset \mathbb{R}^{d}$ is connected and bounded. Although the
+algorihtmic approach adopt here primarily aims for solving MR-RSB with
+cost $\mathbb{P}\rightarrow D_{\text{KL}}(\mathbb{P} \parallel
+\Gamma_{\mathbb{P}})$, I shall consider a slightly more general form: the
+planning cost $G(\mathbb{P}) \coloneq {\textstyle\int}_{0}^{T}
+g\left(\rho_{t}^{\mathbb{P}}\right) dt$ where $g(\rho) \coloneq
+{\textstyle\int}_{E} \rho(x) c(x,\rho(x))\,dx$, with
+$\rho_{t}^{\mathbb{P}}\,dx = \text{Law}_{\mathbb{P}}(X_{t})$. The resulting
+entropic planning problem is
+\begin{equation}\label{eq:1}
+\begin{aligned}
+\inf_{\mathbb{P} : \mathbb{P}_{0} = \mu_{\text{init}}, \
+\mathbb{P}_{T} = \mu_{\text{targ}}} J, &&&& \
+J = \mathrm{H}(\mathbb{P} \parallel \Gamma_{\mathbb{P}}) + G(\mathbb{P}),
+\end{aligned}
+\end{equation}
+where $\Gamma_{\mathbb{P}}$ is the law of reference diffusion in (19) with
+drift evaluated along marginal curve of $\mathbb{P}$. For instance, $G$
+allows one to penalize mass near $\partial E$, or discourage large
+concentration. When $G=0$, one obtain MF-RSB and admits large-deviation
+principle. The setting (26) is special case to that which studied in
+\cite{Hernandez2024_PropagationChaosMFSB}, and therefore one can view (26)
+as the limit of particle entropic problem (or non-mean-field reflected SB),
+under large particles. The stochastic control for (26), the minimization
+problem:
+\begin{equation}\label{eq:2}
+\begin{array}{c l l c}
+J(\rho,\alpha) & = & {\textstyle\int}_{\mathcal{T} \times E}
+\left[\frac{1}{2}\Vert \alpha(t,x)\Vert^{2} + c(x,\rho)\right] \rho_{t}
+\,dxdt\ : & \text{Law}(X_{t}) = \rho_{t}\,dx, \\
+& & dX_{t} = \left[b[\rho_{t}] + \sqrt{2\kappa}\,\alpha\right]dt +
+\sqrt{2\kappa}\,dW_{t} - \mathbf{n}\,dL_{t},\ & X_{0} \sim
+\mu_{\text{init}},\ X_{T} \sim \mu_{\text{targ}}
+\end{array}
+\end{equation}
+Here I states the 1st-order necessary conditions for local minimizer of
+(27). The proof is standard which follow straightforwardly from Lagrangian
+multiplier in Banach space.
+\paragraph{Assumptions}
+\begin{itemize}
+\item (A1) Drift $b$ is Lipschits continuous in $(x,\mu)$ and uniform
+linear growth in $t$, and is $L^{2}$-Fr\'echet differentiable in $\rho$.
+And $\sup_{t,y}\Vert \delta_{\rho} b(t,y,\rho)\Vert_{L^{2}} < \infty$. State
+cost $c\in \mathcal{C}^{1}(\overline{E} \times (0,\infty))$ with
+$\rho \mapsto \rho c$ bounded below.
+\item (A2) $\mathbb{P}_{t}$ has density $\rho(t,x)$ for each $t$ with
+$\rho \rightarrow b(t,x,\rho)$ is Fr\'echet differentiable in
+$L^{2}(\mathcal{D})$.
+\item (A3) The minimizer $\rho \in \Theta_{\rho} \coloneq L^{1}$ is such
+that ${\textstyle\int}_{E} \rho = 1,\ \rho \geqslant 0$, and
+$\alpha \in \Theta_{\alpha} \coloneq L^{2}(dxdt)$ is Markovian.
+\item (A4) The data $E$ is bounded with $\mathcal{C}^{2}$-boundary.
+$\mu_{\text{init}}, \mu_{\text{targ}}$ are H\"older continuous and valid
+probabability density.
+\end{itemize}
+\begin{proposition}
+Suppose assumptions (A1)-(A4) holds. Let
+$\left(\rho^{*},\alpha^{*}\right) \in \mathcal{C}^{1,2} \times
+L^{2}\left(\rho^{*}\,dxdt\right)$ with $\rho^{*} > 0$, then there exists
+$\phi \in \mathcal{C}^{1,2}$ with $\alpha^{*} = \sqrt{2\kappa}\,\nabla\phi$
+such that $(\Phi,\hat{\Phi}) = \left(e^{\phi}, \rho e^{-\phi}\right)$ is a
+weak solution to the following FB-PDE:
+\begin{equation}\label{eq:3}
+\begin{aligned}
+\partial_{t}\Phi + \mathcal{G}_{\rho}\Phi - V\Phi = 0, && \partial_{\mathbf{n}}\Phi|_{\partial E} = 0, \\
+-\partial_{t}\hat{\Phi} + \mathcal{G}_{\rho}^{\dagger}\hat{\Phi} - V\hat{\Phi} = 0, && (b[\rho]\hat{\Phi} - \kappa\nabla\hat{\Phi})|_{\partial E} = 0, \\
+\rho = \Phi\hat{\Phi},\ \Phi_{0}\hat{\Phi}_{0} = \mu_{\text{init}},\ \Phi_{T}\hat{\Phi}_{T} = \mu_{\text{targ}} &&
+\end{aligned}
+\end{equation}
+where $V(t,x) \coloneq \partial_{\rho}(c(t,\rho)\rho) -
+{\textstyle\int}_{E} \delta_{\rho} b(t,y,\rho)[x]^{\top}
+\hat{\Phi}(t,y)\nabla\Phi(t,y)\,dy$, is nonlocal. Then,
+\end{proposition}
+
+Take $b[\rho](x)=\grad E(t,x)+(\grad W*\rho)(x)$, and take $c\equiv0$. The background forcing is 
+prescribed, so only the interaction enters $B_{t,\rho}$. More explicitly,
+$
+ B_{t,\rho}[v](y)=\int_{\cD}\grad W(y-x)v(x)\mathrm{d} x,\qquad
+ V(t,x)=-\int_{\cD}\grad W(y-x)\cdot\rho_t(y)\grad\log\Phi(t,y)\mathrm{d} y .
+$ This system is similar with $E=0$ to~\cite{Benamou2019_EntropyVariationalMFG}.
+
+\textit{\textbf{proof}.} Set $V\coloneq H^{1}$, $W\coloneq \{\eta \in
+L^{2}(0,T;V) : \partial_{t}\eta \in L^{2}\left(0,T;V^{*}\right)\}$,
+$X\coloneq W\cap L^{\infty}(\mathcal{T} \times E)$, and $Y\coloneq
+L^{2}\left(\mathcal{T} \times E;\mathbb{R}^{d}\right)$. Put $m=\rho\alpha$,
+and substitute objective (27) to $J(\rho,m) =
+{\textstyle\int}_{\mathcal{T} \times E}\frac{\Vert m\Vert^{2}}{2\rho}
++ \rho \cdotp c(x,\rho)$. Then, the residue of Fokker-Planck for
+controlled dynamic is defined for $\eta \in L^{2}(0,T;V)$:
+\begin{equation}\label{eq:4}
+\begin{aligned}
+R(\rho,m)[\eta] \coloneq {\textstyle\int}_{\mathcal{T}} \langle \partial_{t}\rho,\eta \rangle_{V^{*},V} - {\textstyle\int}_{\mathcal{T} \times E} \rho\mathcal{G}_{m}\eta, &&&& \forall \eta \in L^{2}(0,T;V)
+\end{aligned}
+\end{equation}
+whose controlled generator acts by
+\begin{equation}\label{eq:5}
+{\textstyle\int}_{\mathcal{T} \times E} \rho\mathcal{G}_{m}\eta \coloneq {\textstyle\int}_{\mathcal{T} \times E}\left(\rho b[\rho] + \sqrt{2\kappa}\,m\right)^{\top}\nabla\eta - \kappa\,{\textstyle\int}_{\mathcal{T} \times E} \nabla\rho^{\top}\nabla\eta
+\end{equation}
+Construct the Lagrangian $\mathscr{L}$ along with multipliers
+$(\phi,\nu_{0},\nu_{T}) \in \Lambda^{*} = L^{2}\left(0,T;V^{*}\right)
+\times L^{2} \times L^{2}$, assuming exists:
+\begin{equation}\label{eq:6}
+\mathscr{L}(\rho,m;\nu,\phi) = J(\rho,m) + R(\rho,m)[\phi] + \langle \nu_{0},\rho_{0} - \mu_{\text{init}} \rangle + \langle \nu_{T},\rho_{T} - \mu_{\text{targ}} \rangle.
+\end{equation}
+For fixed $\rho$, take variation for $m$ and apply stationarity condition,
+$\forall \delta m\in Y$:
+\begin{equation}\label{eq:7}
+\left.\frac{d}{d\epsilon}\mathscr{L}(\rho,m+\epsilon\delta m)\right|_{\epsilon=0} = {\textstyle\int}_{\mathcal{T} \times E}\left(\frac{m}{\rho} - \sqrt{2\kappa}\,\nabla\phi\right)^{\top}\delta m = 0 \Longrightarrow \alpha^{*} = \sqrt{2\kappa}\,\nabla\phi.
+\end{equation}
+Similarly, hold $m=m^{*}=\rho\alpha^{*}$ fixed, and vary $\rho+\epsilon\delta\rho$,
+from (29) one has
+\begin{equation}\label{eq:8}
+\begin{aligned}
+\left.\frac{d}{d\epsilon}\mathscr{L}\left(\rho+\epsilon\delta\rho,m^{*}\right)\right|_{\epsilon=0} ={} & {\textstyle\int}_{\mathcal{T} \times E} v\cdot \left[c(x,\rho) - \frac{\left\Vert m^{*}\right\Vert^{2}}{2\rho} - b[\rho+\epsilon\delta\rho]^{\top}\nabla\phi - N[\rho,\phi]\right] \\
+& + {\textstyle\int}_{0}^{T} \langle \partial_{t}\delta\rho,\phi \rangle + \kappa\,{\textstyle\int}_{\mathcal{T} \times E} \nabla\delta\rho^{\top}\nabla\phi + \langle \nu_{0},\delta\rho_{0} \rangle + \langle \nu_{0},\delta\rho_{T} \rangle \\
+={} & \langle \delta\rho,\nu_{0}-\phi_{0} \rangle + \langle \delta\rho_{T},\nu_{T}-\phi_{T} \rangle + \kappa\,{\textstyle\int}_{\mathcal{T} \times \partial E} \delta\rho\,\partial_{\mathbf{n}}\phi \\
+& + {\textstyle\int}_{\mathcal{T} \times E} \delta\rho\cdot \left[(c+\rho\partial_{\rho}c) - \kappa\Vert\nabla\phi\Vert^{2} - \partial_{t}\phi - \kappa\Delta\phi - b[\rho+\epsilon\delta\rho]^{\top}\nabla\phi - N[\rho,\phi]\right]
+\end{aligned}
+\end{equation}
+where $N[\rho,\phi](t,x) \coloneq {\textstyle\int}_{E} \rho(t,y)\,
+\delta_{\rho} b(t,y,\rho)[x]^{\top}\nabla\phi(t,y)\,dy$. Take $\delta\rho \in
+\mathcal{C}_{c}^{1,\infty}(\mathcal{T} \times E)$, then stationarity and the
+fundamental lemma of variational calculus yields
+\begin{equation}\label{eq:9}
+\begin{aligned}
+\partial_{t}\phi + \kappa\Delta\phi + b[\rho]^{\top}\nabla\phi + \kappa\Vert\nabla\phi\Vert^{2} + N[\rho,\phi] - c(x,\rho) - \rho\partial_{\rho}c(x,\rho) = 0,\ &&&& \partial_{\mathbf{n}}\phi = 0
+\end{aligned}.
+\end{equation}
+With similar arguement, taking $\delta\rho$ with nonzero trace on $\partial E$
+or at $t=0,T$ gives Neuman boundary $\partial_{\mathbf{n}}\phi = 0$ and
+endpoint multpliers with $\nu_{0} - \phi_{0} = \nu_{1} + \phi_{T} = 0$.
+Therefore one has backward HJB in (34) with Neuman boundary
+$\partial_{\mathbf{n}}\phi = 0$, and forward (controlled) strong
+Fokker-Planck given by
+\begin{equation}\label{eq:10}
+\begin{aligned}
+\partial_{t}\rho - \kappa\Delta\rho + \nabla\cdot (\rho(b[\rho] + 2\kappa\nabla\phi)) = 0, && [\rho(b[\rho] + \kappa\nabla\phi) - \kappa\nabla\rho]^{\top}\mathbf{n} = 0
+\end{aligned}.
+\end{equation}
+Applying Hopf-Cole transform by $(\Phi,\hat{\Phi}) \coloneq
+\left(e^{\phi}, \rho e^{-\phi}\right)$, one obtain (28). Here One can choose
+$\Phi,\hat{\Phi} \in L^{2}\left(0,T;H^{1}\right)$ and
+$\partial_{t}\Phi,\partial_{t}\hat{\Phi} \in
+L^{2}\left(0,T;H^{-1}\right)$.
+\begin{corollary}
+Suppose $\mathbb{P}^{*}$ with marginal $\rho_{t}\,dx =
+\left(\mathbb{P}^{*}\right)_{t}$, is minimizer for (26), let $q(t,x)
+\coloneq c(x,\rho) + \rho\partial_{\rho}c(x,\rho) - N[\rho,\phi](r,x)$.
+Then, $d\mathbb{P}^{*}(X) = f(X_{0})\,g(X_{T})
+e^{-{\textstyle\int}_{0}^{T} q(t,x)\,dt}\,d\Gamma_{\mathbb{P}^{*}}$
+where $f=e^{-\phi(0,\cdot)},\,g=e^{\phi(T,\cdot)}$.
+\end{corollary}
+\textbf{\textit{proof.}} From , $\alpha^{*} = \sqrt{2\kappa}\,\nabla\phi$ and
+$\Gamma_{\mathbb{P}^{*}} = \Gamma_{\rho}$. Let $W^{\Gamma}$ be Wiener for
+reference processs. By Girsanov's formula and assume exponential is true
+$\Gamma_{\mathbb{P}}$-martingale, then
+\begin{equation}\label{eq:11}
+\log\frac{d\mathbb{P}^{*}}{d\Gamma_{\rho}} = \sqrt{2\kappa}\,{\textstyle\int}_{0}^{T}
+\nabla\phi(t,X_{t})^{\top}\,dW_{t}^{\Gamma} - \kappa\,{\textstyle\int}_{0}^{T}\Vert
+\nabla\phi(t,X_{t})\Vert^{2}\,dt.
+\end{equation}
+Apply Itô's formula under $\Gamma_{\rho}$, and using $\partial_{\mathbf{n}}\phi
+= 0$ then the 1st-term is $\phi(T,X_{T}) - \phi(0,X_{0}) -
+{\textstyle\int}_{0}^{T} (\partial_{t}\phi + \mathcal{G}_{\rho}\phi)
+(t,X_{t})\,dt$. Direct substitution to (36) then gives the factor
+exponentials.
 
 
 
+\subsection{Numerical methods: Pichard-Sinkhorn}
+
+As discussed, the presence of density-dependency leads to nonlinear, nonlocal
+FB-PDEs, so standard Sinkhorn iterates are no longer applicable. Therefore,
+a~semi-implicit Picard-type iteration is used where the current estimates
+$z^{n} \coloneq (\rho^{n},\Phi^{n},\hat{\Phi}^{n})$ are used for the next
+iterate $n+1$. This structure also appears, for instance, in~\cite{Eldesoukey2026_GeneralizedSinkhornMFSB}.
+Specifically, for $n=0,\dotsc,N_{\mathrm{iter}}-1$, setting $b^{n} = b[\rho^{n}]$
+and $V^{n} = V[\rho^{n},\hat{\Phi}^{n},\Phi^{n}]$ evaluates along lagged
+coefficients. Therefore, \eqref{...} is transformed into a pair of linear
+parabolic PDEs, and the successive approximations for the marginal constraints
+are
+\begin{equation}\label{eq:fb-picard-pair}
+\begin{aligned}
+-\del_{t}\Phi^{n+1} &= b^{n}\cdot\grad\Phi^{n+1} + \kappa\lap\Phi^{n+1} - V^{n}\Phi^{n+1}, & \del_{\fn}\Phi^{n+1} &= 0, \\
+\del_{t}\hat{\Phi}^{n+1} &= -\grad\cdot(b^{n}\hat{\Phi}^{n+1}) + \kappa\lap\hat{\Phi}^{n+1} - V^{n}\hat{\Phi}^{n+1}, & (b^{n}\hat{\Phi}^{n+1} - \kappa\grad\hat{\Phi}^{n+1})\cdot\fn &= 0.
+\end{aligned}
+\end{equation}
+It then follows that for $0 \leqslant s \leqslant t \leqslant T$,
+\eqref{eq:fb-picard-pair} admits a Feynman--Kac representation from terminal
+time $t$ backward to $s$:
+\begin{equation}\label{eq:fk-picard}
+{\textstyle \cK_{s,t}^{n}[\eta](x) = \E^{\bP}\!\left[ \exp{(-{\textstyle\int}_{s}^{t} V^{n}(r,X_{r})\ds)}\,\eta(X_{t}) \;\middle|\; X_{s} = x \right],}
+\end{equation}
+where $X$ is the reflected diffusion with drift $b^{n}$, and its adjoint
+$(\cK_{s,t}^{n})^{\dagger}$ propagates forward. Thus, if $a_{0}$ and $a_{T}$
+are respectively the initial data for $\hat{\Phi}$ and terminal data for
+$\Phi$, one has $\Phi_{t} = \cK_{t,T}^{n} a_{T}$ and
+$\hat{\Phi}_{t} = (\cK_{0,t}^{n})^{\dagger} a_{0}$. Imposing the two endpoint
+marginals gives
+\begin{equation}\label{eq:endpoint-scaling-picard}
+a_{0}\cdot \cK_{0,T}^{n} a_{T} = \mu_{\mathrm{init}}, \qquad a_{T}\cdot (\cK_{0,T}^{n})^{\dagger} a_{0} = \mu_{\mathrm{targ}},
+\end{equation}
+which suggests a Sinkhorn scaling structure iterated per PDE sweep. In fact, a
+single sweep can be performed instead of a nested approach. One could directly
+apply an SL stencil to deterministically approximate \eqref{eq:fk-picard};
+however, this requires evaluating the path integral for each trajectory
+simulation. A preferable choice instead is to recognize that the equation is an
+advection-diffusion operator plus a reaction term $V^{n}\Phi$, which suggests
+performing operator splitting first before applying the stencil for
+computational advantage. For a uniform temporal subdivision
+$0 = t_{0} < \dotsb < t_{M} = T$ with step size $\Delta t = t_{k+1} - t_{k}$,
+denote $\cU_{k,k+1}^{n} = \cP_{t_{k}\to t_{k+1}}^{n}$ as the advection-diffusion
+operator over $\Delta t$. Recall that
+$\cP_{t_{k}\to t_{k+1}}^{n}[\eta](x) = \E[\eta(X_{t_{k+1}}) \mid X_{t_{k}} = x]$.
+The reaction subproblem $\del_{s}u = V^{n}u$ with terminal value $u(t,\cdot) = \eta$
+has the exact propagator
+$\cR_{s,t}^{n}\eta = \exp\!\left(-{\textstyle\int}_{s}^{t} V^{n}\ds\right)\eta$.
+Applying quadrature to the reaction integral along a reflected path in
+\eqref{eq:fk-picard} gives the endpoint factors
+$(\cR_{j}^{n}\eta)(x) = e^{-\Delta t\,V^{n}(t_{j},x)/2}\,\eta(x)$. Since these
+are bounded self-adjoint multiplication operators on $L^{2}$ for bounded $V^{n}$,
+the Strang splitting and its adjoint are, respectively,
+\begin{equation}\label{eq:strang-split}
+\begin{aligned}
+\cS_{k,k+1} &\coloneq \cR_{k} \circ \cU_{k,k+1} \circ \cR_{k+1}, & (\cS_{k,k+1})^{\dagger} &= \cR_{k+1} \circ (\cU_{k,k+1})^{\dagger} \circ \cR_{k}.
+\end{aligned}
+\end{equation}
+Composing now $\cS_{k,M} \coloneq \cS_{k,k+1} \circ \dotsb \circ \cS_{M-1,M}$
+and $\cS_{0,k} \coloneq \cS_{0,1} \circ \dotsb \circ \cS_{k-1,k}$ with
+identity $\cS_{M,M} = \cS_{0,0} = \operatorname{id}$, define the Sinkhorn
+scalings by $\cM_{0}(\Phi) \coloneq \mu_{\mathrm{init}} / \Phi_{0}$ and
+$\cM_{T}(\hat{\Phi}) \coloneq \mu_{\mathrm{targ}} / \hat{\Phi}_{T}$. The
+algorithm is summarized in~\eqref{alg:picard_sinkhorn} where damping $\theta$ is used.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{algorithm}[t]
+\DontPrintSemicolon
+\caption{Picard--Sinkhorn iteration}
+\label{alg:picard_sinkhorn}
+\KwIn{$(\rho^0,\Phi^0,\hat\Phi^0)$, $s^0>0$, $0<\theta\leq 1$}
+\For{$n=0,\ldots,N_{\mathrm{iter}}-1$}{
+    $b^n\gets b[\rho^n]$, $V^n\gets V[\rho^n,\hat\Phi^n,\Phi^n]$\;
+    $\Phi^{n+1}_{t_k}\gets \mathcal S^n_{k,M}s^n$ for all $k$\;
+    $a^{n+1}\gets\mathcal M_0(\Phi^{n+1})$\;
+    $\hat\Phi^{n+1}_{t_k}\gets(\mathcal S^n_{0,k})^\dagger a^{n+1}$
+    for all $k$\;
+    $s^{n+1}\gets\mathcal M_T(\hat\Phi^{n+1})$\;
+    $\rho^{n+1}_{t_k}\gets(1-\theta)\rho^n_{t_k}
+    +\theta\Phi^{n+1}_{t_k}\hat\Phi^{n+1}_{t_k}$ for all $k$
+}
+\end{algorithm}
 
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Semi-Lagrangian Discretization for entropic problem}
+
+Let $(\mathbf{D}_{\ell})_{ij} = m_{i}^{-1}{\textstyle\int}_{E} \beta_{i}(x)\,\partial_{x_{\ell}}\beta_{j}(x)\,dx$ on the triangulation, and write $\nabla_{\Delta} f$ for the vector of recovered nodal derivatives. In one dimension the code uses centered differences in the interior and one-sided differences at the two ends. If the drift derivative has kernel $K_{k,ji}^{n} = \delta_{\rho} b(t_{k},x_{j},\rho_{k}^{n})[x_{i}]$, set
+\begin{equation}\label{eq:discrete-v-entry}
+(\mathbf{V}_{k}^{n})_{i} = C_{k,i}^{n} - \sum_{j} m_{j}\, K_{k,ji}^{n} \cdot \rho_{k,j}^{n}\, (\nabla_{\Delta}\phi_{k}^{n})_{j}.
+\end{equation}
+Here $\mathbf{C}^{n}$ is the first variation in the lumped pairing of the discrete cost. For a general discrete drift map with Jacobian $J_{b}$ on nodal densities the same term is $M_{\mathrm{lump}}^{-1} J_{b}^{\top} (M_{\mathrm{lump}} \otimes \mathbb{I}_{d})(\rho^{n} \nabla_{\Delta}\phi^{n})$ in node-major order. The quadrature mass of the density input is already included in $J_{b}$. I differentiate the stored logarithmic factor, since the density used in \eqref{eq:discrete-v-entry} is the relaxed Picard density. At a continuous solution $\rho\nabla\log\Phi = \hat{\Phi}\nabla\Phi$, but a recovered nodal gradient has no exact exponential chain rule.
+
+With the drift of Remark~\ref{rem:cont} and $c \equiv 0$ the only model-specific evaluations are
+$
+\mathbf{b}_{k,i}^{n} = \nabla E(t_{k},x_{i}) + \sum_{j} m_{j}\,\nabla W(x_{i}-x_{j})\,\rho_{k,j}^{n}, \qquad
+(\mathbf{V}_{k}^{n})_{i} = -\sum_{j} m_{j}\,\nabla W(x_{j}-x_{i}) \cdot \rho_{k,j}^{n}\, (\nabla_{\Delta}\phi_{k}^{n})_{j}.
+$
+Note the order of $x_{i},x_{j}$ in the second sum. In the Gaussian experiment $W(z) = -\gamma\exp(-\norm{z}^{2}/(2\sigma^{2}))$, so the stored positive-amplitude Gaussian $K = -W$ gives $b = \nabla E - \nabla K * \rho$. For an even potential its gradient is odd, and reversing those arguments reverses the sign. The same pair of diagonal reaction factors and the same product $p = \Phi\hat{\Phi}$ apply.
 
 
+Put $\mathbf{R}_{k}^{n} = \operatorname{diag}\!\left(e^{-\Delta t\,\mathbf{V}_{k}^{n}/2}\right)$. The actual matrices are $\mathbf{S}_{k}^{n} = \mathbf{R}_{k}^{n}\mathbf{\Pi}_{k}^{n}\mathbf{R}_{k+1}^{n}$ and $(\mathbf{S}_{k}^{n})^{\dagger} = \mathbf{R}_{k+1}^{n}(\mathbf{\Pi}_{k}^{n})^{\dagger}\mathbf{R}_{k}^{n}$. For the Lie comparison the full reaction factor is on the right of $\mathbf{\Pi}_{k}^{n}$ in the backward step and on the left in its adjoint. For bounded reaction the backward maximum norm gains at most $e^{\Delta t\norm{\mathbf{V}^{n}}_{\infty}}$ per step. There is an exact discrete conservation identity for a matched pair,
+\begin{equation}\label{eq:mass-pair}
+\langle\hat{\Phi}_{k},\Phi_{k}\rangle_{M_{\mathrm{lump}}} = \langle\hat{\Phi}_{k},\mathbf{S}_{k}^{n}\Phi_{k+1}\rangle_{M_{\mathrm{lump}}}
+= \langle(\mathbf{S}_{k}^{n})^{\dagger}\hat{\Phi}_{k},\Phi_{k+1}\rangle_{M_{\mathrm{lump}}} = \langle\hat{\Phi}_{k+1},\Phi_{k+1}\rangle_{M_{\mathrm{lump}}}.
+\end{equation}
+The initial scaling fixes this common mass to one. Thus normalization of each time slice is unnecessary. The row sums of $\mathbf{\Pi}_{k}^{n}$, the adjoint test, and the mass of $p_{k}$ are independent numerical diagnostics.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{algorithm}[ht]
+\DontPrintSemicolon
+\caption{Picard--Sinkhorn solver (Matrix form)}
+\label{alg:discrete_picard_sinkhorn}
+\KwIn{Positive nodal endpoint densities
+$\boldsymbol\mu_{\mathrm{init}},
+ \boldsymbol\mu_{\mathrm{targ}}\in\mathbb R_{>0}^{N_x}$;
+time step $\Delta t=T/N_T$; relaxation $0<\theta\leq1$;
+tolerances $\varepsilon_\rho,\varepsilon_T>0$.}
+
+Initialize a positive density curve
+$(\boldsymbol\rho_k^0)_{k=0}^{N_T}$ with
+$\boldsymbol\rho_0^0=\boldsymbol\mu_{\mathrm{init}}$ and
+$\boldsymbol\rho_{N_T}^0=\boldsymbol\mu_{\mathrm{targ}}$\;
+Initialize positive fields
+$(\boldsymbol\Phi_k^0,\hat{\boldsymbol\Phi}_k^0)_{k=0}^{N_T}$
+and terminal scaling $\mathbf s^0>0$\;
+
+\For{$n=0,\ldots,N_{\mathrm{iter}}-1$}{
+    Compute $\mathbf b_k^n$ and $\mathbf v_k^n$ from
+    $(\boldsymbol\rho^n,\boldsymbol\Phi^n,
+      \hat{\boldsymbol\Phi}^n)$ for all $k$\;
+
+    Construct $\mathbf R_k^n$ and the reflected
+    semi-Lagrangian matrices $\mathbf\Pi_k^n$\;
+
+    $\boldsymbol\Phi_{N_T}^{n+1}\gets\mathbf s^n$\;
+    \For{$k=N_T-1,\ldots,0$}{
+        $\boldsymbol\Phi_k^{n+1}
+        \gets\mathbf R_k^n\mathbf\Pi_k^n
+            \mathbf R_{k+1}^n
+            \boldsymbol\Phi_{k+1}^{n+1}$\;
+    }
+    $\hat{\boldsymbol\Phi}_0^{n+1}
+    \gets\mathcal M_0(\boldsymbol\Phi^{n+1})$\;
+    \For{$k=0,\ldots,N_T-1$}{
+        $\hat{\boldsymbol\Phi}_{k+1}^{n+1}
+        \gets\mathbf R_{k+1}^n
+            (\mathbf\Pi_k^n)^\dagger
+            \mathbf R_k^n
+            \hat{\boldsymbol\Phi}_k^{n+1}$\;
+    }
+    $\mathbf s^{n+1}
+    \gets\mathcal M_T(\hat{\boldsymbol\Phi}^{n+1})$\;
+
+    \For{$k=0,\ldots,N_T$}{
+        $\boldsymbol\rho_k^{n+1}
+        \gets(1-\theta)\boldsymbol\rho_k^n
+        +\theta\bigl(
+           \boldsymbol\Phi_k^{n+1}
+           \odot\hat{\boldsymbol\Phi}_k^{n+1}
+          \bigr)$\;
+    }
+
+    \If{$\displaystyle
+      \max_{0\leq k\leq N_T}
+      \|\boldsymbol\rho_k^{n+1}
+        -\boldsymbol\rho_k^n\|_\infty
+      \leq\varepsilon_\rho$
+      \textbf{and}
+      $\|\boldsymbol\rho_{N_T}^{n+1}
+        -\boldsymbol\mu_{\mathrm{targ}}\|_\infty
+      \leq\varepsilon_T$}{
+        \textbf{break}\;
+    }
+}
+\end{algorithm}
 
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 \section{Numerical Experiments}
 
-Here the experiments are conducted on 2-dimensional domain $[0,3.0]\times [0,1.2]$ punctured by 
-2 circular and 3 rounded rectangular interior holes. The initial and endpoint marginals are, 
-respectively, 3 mixture of Gaussian and split uniform distribution with Gaussian decay at 
-boundary. The nonlocal meanfield is Guassian function 
-$E(x)=\gamma _{0} \cdot \exp\left( -\| x\| ^{2} /2\sigma _{0}^{2}\right)$ where 
-$\gamma _{0} =0.02$ is strenth and length scale $\sigma _{0} =0.35$. The unstructured mesh 
-is generated by \textit{Gmsh} library with constrained on maximum mesh size $h_{\text{max}}$. 
-Note that there is to noticeable difference between choice of structured or unstructured mesh 
-in execution time or convergence in fixed-point contraction rate. See figure \ref{fig:density_particle_2d_illustrate}
-along with convergence \ref{tab:fixed_point}.
+Here the experimetns are conducted on the same $[ 0,3] \times [ 0,1.2]$ maze 
+obstracles domain, punctured by three rounded rectagular and two circles. 
+The initial distribution is mixture of three Guassian to the left 
+$( \sigma _{0} =0.075)$, and target is rectangular regions with Gaussian 
+decay to the right $( \sigma _{T} =0.055)$. The unstructured mesh are 
+constructed using Gmsh library, GH9 rule with mesh size $h_{\text{max}}$. 
+Note however there is no noticeable difference between choice of structured 
+or unstructured mesh. The default maze runs with $T=1,M=50,\kappa =0.12,h_{\text{max}} 
+=0.06$ $N=1388$ nodes, measured $h_{\text{max}} =0.0787$ where $M$ is 
+PDE steps, damping $\theta =0.65$ and stoping creterions 
+$\varepsilon _{p} =\varepsilon _{T} =10^{-5}$. 
 
-\begin{figure}[htbp]
-    \centering
-    \begin{subfigure}[b]{0.6\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{assets/fig1_density.png}
-        \caption{finite-element nodal density $\rho (t,x)$}
-        \label{subfig:a}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.6\textwidth}
-        \centering
-        \includegraphics[width=\linewidth]{assets/fig1_particles.png}
-        \caption{
-            $N_{p} =1600$ independent Brownian particles with 8 highlighted sample paths.}
-        \label{subfig:b}
-    \end{subfigure}
-    \caption{
-        Illustrates the approximated density flow solution $\rho (t,x)$ alongside controlled 
-        Euler--Maruyama particle trajectories for baseline parameters $\kappa =0.12$, 
-        $N_{t} =50$, and $h_{\max} =0.06$ ($N=1388$ nodes). The outer iterate is with 
-        damping factor $\theta =0.65$ converges in $n=22$ iterations and attained  
-        $L^{1}$ density residual of $\| \Delta \rho ^{22} \| _{L^{1}} =1.156\times 
-        10^{-8}$ ($\| \Delta \rho ^{22} \| _{L^{\infty }} =3.515\times 10^{-6}$), a terminal 
-        Wasserstein-2 particle discrepancy of $W_{2} =5.365\times 10^{-2}$, and a total 
-        wall-clock execution time $155.47\text{ s}$.
-    }
-    \label{fig:density_particle_2d_illustrate}
-\end{figure}
+Three main models are studied with drifted convolution, nonlinear circular 
+with quadratic congestion, and standard density-independent drift, respectively:
 
-\begin{table}[htbp]
-    \centering
-    \begin{tabular}{rcccccc}
-    \toprule
-    $n$ & $\|\delta \rho^n\|_{L^1}$ & $\frac{\|\delta \rho^n\|_{L^1}}{\|\delta \rho^{n-1}\|_{L^1}}$ & $\|\rho_0^n - \mu_{\text{init}}\|_{L^1}$ & $\|\rho_T^n - \mu_{\text{targ}}\|_{L^1}$ & $W_2(\rho_T^n, \mu_{\text{targ}})$ & $\max_k |\log Z_k|$ \\
-    \midrule
-    1  & $1.048 \times 10^{0\phantom{-}}$  & ---    & $6.047 \times 10^{-1}$ & $5.614 \times 10^{-1}$ & $5.285 \times 10^{-1}$ & $2.101 \times 10^{-3}$ \\
-    3  & $4.160 \times 10^{-1}$ & 0.3500 & $7.408 \times 10^{-2}$ & $6.877 \times 10^{-2}$ & $1.698 \times 10^{-1}$ & $4.163 \times 10^{-2}$ \\
-    5  & $5.312 \times 10^{-2}$ & 0.3656 & $9.075 \times 10^{-3}$ & $8.424 \times 10^{-3}$ & $5.704 \times 10^{-2}$ & $3.031 \times 10^{-2}$ \\
-    10 & $2.227 \times 10^{-3}$ & 0.3496 & $4.766 \times 10^{-5}$ & $4.425 \times 10^{-5}$ & $3.885 \times 10^{-3}$ & $2.865 \times 10^{-2}$ \\
-    15 & $1.169 \times 10^{-5}$ & 0.3500 & $2.503 \times 10^{-7}$ & $2.324 \times 10^{-7}$ & $2.693 \times 10^{-4}$ & $2.864 \times 10^{-2}$ \\
-    16 & $4.093 \times 10^{-6}$ & 0.3500 & $8.762 \times 10^{-8}$ & $8.133 \times 10^{-8}$ & $1.574 \times 10^{-4}$ & $2.864 \times 10^{-2}$ \\
-    \bottomrule
+\begin{enumerate}
+    \item $b[\rho](x) = \nabla E(x) + (\nabla W * \rho)(x), g_t(\rho) = 0$,
+    where the background potential is $E(x) = 0.08 \sum_{\ell=1}^{2} \sin(x_\ell)$ 
+    and the nonlocal interaction kernel is the Gaussian 
+    $W(z) = -\gamma \exp(-\|z\|^2 / (2\sigma^2))$ with interaction strength 
+    $\gamma = 0.02$ and length scale $\sigma = 0.35$.
 
-    \end{tabular}
-    \small
-    \caption{
-        Fixed-point convergence for baseline 2D maze experiment. Boundary marginal 
-        $L^{1}$ errors are evaluated on the damped iterate $\rho ^{n} =(1-\theta )\rho ^{n-1} +\theta 
-        \rho _{\mathrm{half}}^{n}$.
-        every step.
-    }
-    \label{tab:fixed_point}
-    \vspace{0.5em}
-\end{table}
+    \item $b[\rho](x) = 0.15 \tanh(A[\rho])\, v(x), 
+        A[\rho] = \int_{\cD} \sin(y_1)\rho(y)\mathrm(d) y, 
+        v(x) = (0.6 - x_2,\, x_1 - 1.5), $
+    with derivative kernel $\delta_\rho b(y,\rho)[x] = 0.15\bigl(1 - \tanh^2 A[\rho]\bigr)\,v(y)\sin(x_1)$ and quadratic 
+    congestion cost $g_t(\rho) = 0.01 \int_{\cD} \tfrac{1}{2}\rho(x)^2 \mathrm{d} x$ (yielding $C_t[\rho] = 0.01\rho$). 
 
-Firstly, the nonlinear outer iteration is isolated (consider fixed density) and 
-focus purely on linear forward-backward components. Here the artificial construction 
-of frozen fields $b( t,x) ,r( t,x)$ along with terminal 
-$\varphi ( T,x)$ where 
-$x=( x_{0} ,x_{1}) \in \mathbb{R}^{2}$ are as follow, :
-\begin{equation}
-b( t,x) =(\cos x_{1} ,\sin x_{0}) ,\ r( t,x) =\sin x_{0}\cos x_{1} ,\ \text{and} 
-\ \cos \varphi ( T,x) =1+\cos x_{1}\cos x_{0} .
-\end{equation}
-However, closed form expression exists and so the reference $
-\varphi _{\text{ref}}$ is computed with finer time-space grid. Doupling termporal 
-reference grid from $640$ to $1280$ steps (for fixed 
-casrse mesh with $h_{\text{max}} =0.0787$) alters $L^{2}$ 
-weight by $7.741\times 10^{-1}$ due to secular spatial interpolation 
-residue. And for $h_{\text{max}} =0.035$ coupling $
-N_{t} =320$ to $640$ changes the field by $1.182\times 10^{-3}$. 
-And changes spatial reference from $0.045$ to $0.035$ 
-changes the field by $1.502\times 10^{-2}$. Thus the reported smaller 
-error to reference is due to artifact. Given two successive refinement levels 
-$m-1$ and $m$ the empirical order of convergence (EOC) 
-is measure using $\text{EOC} =\log\left(\text{err}^{m} /\text{err}^{m-1}
-\right) /\log\left( h_{\text{max}}^{m} /h_{\max}^{m-1}\right)$ and mass-weighted nodal norm 
-(computed over reference node $i\in I_{\Delta x}$ are
-\begin{equation*}
-{\textstyle \mathrm{err}_{p} (\varphi )=\left(\sum _{i} m_{i} |\varphi _{\mathrm{interp}} 
-(0,x_{i} )-\varphi _{\mathrm{ref}} (0,x_{i} )|^{p}\right)^{1/p} ,\ \ \mathrm{err}_{\infty } (\varphi )=\max_{i} |\varphi _{\mathrm{interp}} (0,x_{i} )-\varphi _{\mathrm{ref}} (0,x_{i} )|.}
-\end{equation*}
-Additionally the the adjoint property, $L^{1}$ and Wasserstein-2 are mornitored for 
-terminal distribution matching. 
+    \item $b(t,x) = 0.12\cos(t)\,(\cos x_2,\, \sin x_1), g_t(\rho) = 0. $
+    Here $B_{t,\rho} = 0$ and $V = 0$, 
+\end{enumerate}
 
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.92\linewidth]{assets/fig5_1d_extreme_transport} 
-  \caption{One-dimensional space-time transport plans and particle
-  trajectories under six extreme parameter regimes, illustrating
-  deterministic filamentation ($\kappa = 0.004$), boundary-reflecting
-  dispersion ($\kappa = 0.25$), repulsive crowd expansion ($\gamma = +0.80$),
-  and attractive cohesive pinching ($\gamma = -0.30, -0.45$).}
-  \label{fig:1d_extreme}
-\end{figure}
-
-
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.92\linewidth]{assets/fig4_regime_diagnostics}
-  \caption{Convergence diagnostics across $(\kappa, \gamma)$ regimes:
-  (a)~undamped map residual $\|\Delta \rho_{\mathrm{raw}}^{n}\|_{L^{1}}$;
-  (b)~log-partition gap $\max_{k} |\log Z_{k}|$; (c)~unnormalized pair-density
-  $L^{1}$ defect; (d)~terminal potential residual $\|\Delta f_{T}^{n}\|_{\infty}$.}
-  \label{fig:regime_diagnostics}
-\end{figure}
-
-Figure \ref{fig:regime_diagnostics} show 1-dim Mckean-Vlasov solution bridge under extreme diffusion from 
-$\kappa =1$ to $\kappa =0.0004$ and repulsive interaction $\gamma _{0} =0$ to 
-$\gamma _{0} =+0.8$ values. Under $\kappa \rightarrow 0$ the entropic interpolation 
-reduce to narrow deterministic Monge-kantorivich optimal transport type that 
-bifurcate sharply. The Péclet number $\text{Pe}_{h} =\Vert b\Vert _{\infty } 
-y/( 2\kappa ) \gg 1$ is increased with slower contraction rate. For large 
-$\gamma _{0}  >0$, high density is penalized since $\log W=-( E\star \rho ) /\kappa $ 
-and forces mass to spread for unit of time rapidly toward every direction and 
-approaching boundary $x=\pm 1$. This results in more frequent Skorokhod reflection, 
-however constraction property still retained. This is possible when Skorkhod 
-reflection is handled well, for instance that every escaping point is detected 
-and correctly map back to feasible region $\mathcal{D}$ while retaining order of 
-spatial accuracy. This this consideration, a substeping is employed. However for 
-attractive force $\gamma _{0} < 0$ which makes particle tend toward dense 
-concentrated area. When the ratio $| \gamma _{0}| /\kappa $ exceeds the critical 
-bifurcation threshold (e.g. $\gamma _{0} =-0.35,\kappa =0.015$) the nonolocal 
-feedback amplifies density perturbations and the normalized map enters a continually 
-oscillatating cycle for all four metrics. 
-
-\vspace{0.3cm}
-
-
-The choice for $\displaystyle \Delta t$ in semi-lagrangian P1 scheme must takes into 
-account (1) the local temporal splitting error and (2) the spatial interpolation error 
-accumulated. Setting $\displaystyle \Delta t$ too small relative to 
-$\displaystyle h_{\text{max}}$ in such a way that Courant number
- $\displaystyle C_{\text{CFL}} =\| b\| _{\infty } \Delta t/h_{\text{max}}\rightarrow 0$
-  and diffusion characteristic jump size $\displaystyle \sqrt{6\kappa \Delta t} \ll h$, 
-  the stochastic next point $\displaystyle x_{i} +b( x_{i}) \Delta t+\sqrt{2\kappa \Delta t} \xi _{q}$ 
-  will be trapped inside their host element $\displaystyle K\in \mathrm{T}_{h}$. And 
-  as $\displaystyle T/\Delta t\rightarrow \infty $ the repeated convex barycentratric 
-  averaging (interpolation) within one same triangle acts as artificial numerical 
-  viscosity of magnitude $\displaystyle h_{\text{max}}^{2} /\Delta t$. This is confirmed 
-  in table \ref{tab:frozen_field} that under refining time grind on $\displaystyle h_{\text{max}} =0.0459$ the 
-  EOC stagnates at 0.53 and 0.58 and turn negative EOC rates to -0.32 and -0.34. 
-
-
-\begin{table}[htbp]
+% ==============================================================================
+% TABLE 1: Fixed-Point Convergence for the 2D Maze (6 Selected Rows per Model)
+% ==============================================================================
+\begin{table}[ht]
 \centering
 \small
-\caption{Error convergence and computational runtime for the inner linear solve with frozen field.}
-\label{tab:frozen_field}
-\vspace{0.5em}
-\begin{tabular}{cccccccc}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{rcccccc}
 \toprule
-$\Delta t$ & $h_{\max}$ & $|\mathcal{I}_{\Delta x}|$ & $e_\infty(\phi)$ & $e_2(\phi)$ & $e_2(\nabla \phi)$ & EOC & CPU (s) \\
+$n$ & $\|\Delta \rho^n\|_{L^1}$ & $\dfrac{\|\Delta \rho^n\|_{L^1}}{\|\Delta \rho^{n-1}\|_{L^1}}$ & $\|p_0^n - \init\|_{L^1}$ & $\|p_T^n - \targ\|_{L^1}$ & $\mathrm{SW}_2(p_T^n, \targ)$ & $\max_k |\log Z_k|$ \\
 \midrule
-\multicolumn{8}{l}{\textit{Temporal Refinement (fixed $h_{\max} = 0.0459$)}} \\
-0.2000 & 0.0459 & 3344 & $3.492 \times 10^{-1}$ & $1.288 \times 10^{-1}$ & $1.255 \times 10^{0\phantom{-}}$  & ---  & 0.37 \\
-0.1000 & 0.0459 & 3344 & $2.073 \times 10^{-1}$ & $7.240 \times 10^{-2}$ & $6.747 \times 10^{-1}$ & 0.83 & 0.38 \\
-0.0500 & 0.0459 & 3344 & $1.321 \times 10^{-1}$ & $4.125 \times 10^{-2}$ & $3.615 \times 10^{-1}$ & 0.81 & 0.25 \\
-0.0250 & 0.0459 & 3344 & $7.355 \times 10^{-2}$ & $2.830 \times 10^{-2}$ & $2.054 \times 10^{-1}$ & 0.54 & 0.30 \\
-0.0125 & 0.0459 & 3344 & $4.480 \times 10^{-2}$ & $1.966 \times 10^{-2}$ & $1.179 \times 10^{-1}$ & 0.53 & 0.44 \\
-0.0083 & 0.0459 & 3344 & $3.468 \times 10^{-2}$ & $1.552 \times 10^{-2}$ & $7.961 \times 10^{-2}$ & 0.58 & 0.59 \\
-0.0063 & 0.0459 & 3344 & $1.945 \times 10^{-2}$ & $1.228 \times 10^{-2}$ & $5.487 \times 10^{-2}$ & 0.81 & 0.74 \\
-0.0042 & 0.0459 & 3344 & $1.385 \times 10^{-2}$ & $6.513 \times 10^{-3}$ & $2.527 \times 10^{-2}$ & 1.56 & 0.96 \\
-0.0028 & 0.0459 & 3344 & $3.266 \times 10^{-3}$ & $2.512 \times 10^{-3}$ & $8.525 \times 10^{-3}$ & 2.35 & 1.25 \\
+\multicolumn{7}{l}{\emph{Model (i): Convolution and background forcing (CPU $= 54.72\text{ s}$, Action $= 21.4454$, Particle $\mathrm{SW}_2 = 5.143 \times 10^{-2}$)}} \\
 \midrule
-\multicolumn{8}{l}{\textit{Spatial Refinement (fixed $\Delta t = 0.0063$)}} \\
-0.0063 & 0.2019 & \phantom{0}324 & $1.829 \times 10^{-1}$ & $1.429 \times 10^{-1}$ & $4.237 \times 10^{-1}$ & ---  & 0.03 \\
-0.0063 & 0.1576 & \phantom{0}455 & $1.084 \times 10^{-1}$ & $8.772 \times 10^{-2}$ & $3.019 \times 10^{-1}$ & 1.97 & 0.05 \\
-0.0063 & 0.1067 & \phantom{0}678 & $7.907 \times 10^{-2}$ & $4.170 \times 10^{-2}$ & $1.900 \times 10^{-1}$ & 1.91 & 0.13 \\
-0.0063 & 0.0787 & 1388           & $5.428 \times 10^{-2}$ & $1.258 \times 10^{-2}$ & $7.914 \times 10^{-2}$ & 3.93 & 0.24 \\
-0.0063 & 0.0408 & 4567           & $2.794 \times 10^{-2}$ & $1.548 \times 10^{-2}$ & $6.703 \times 10^{-2}$ & -0.32 & 1.04 \\
-0.0063 & 0.0068 & 142105         & $4.853 \times 10^{-2}$ & $2.818 \times 10^{-2}$ & $1.405 \times 10^{-1}$ & -0.34 & 37.61 \\
+ 1 & $1.300 \times 10^{0}$  & ---   & $5.147 \times 10^{-17}$ & $2.000 \times 10^{0}$  & $1.596 \times 10^{0}$  & $2.665 \times 10^{-15}$ \\
+ 2 & $1.187 \times 10^{0}$  & 0.913 & $1.281 \times 10^{-16}$ & $1.311 \times 10^{-1}$ & $4.450 \times 10^{-2}$ & $2.665 \times 10^{-15}$ \\
+ 3 & $4.151 \times 10^{-1}$ & 0.350 & $1.086 \times 10^{-16}$ & $5.719 \times 10^{-3}$ & $2.006 \times 10^{-3}$ & $1.776 \times 10^{-15}$ \\
+ 5 & $5.065 \times 10^{-2}$ & 0.350 & $1.147 \times 10^{-16}$ & $9.755 \times 10^{-4}$ & $1.117 \times 10^{-3}$ & $2.220 \times 10^{-15}$ \\
+10 & $2.676 \times 10^{-4}$ & 0.352 & $1.173 \times 10^{-16}$ & $6.956 \times 10^{-6}$ & $8.966 \times 10^{-5}$ & $1.776 \times 10^{-15}$ \\
+14 & $4.208 \times 10^{-6}$ & 0.356 & $9.294 \times 10^{-17}$ & $1.368 \times 10^{-7}$ & $1.244 \times 10^{-5}$ & $1.776 \times 10^{-15}$ \\
 \midrule
-\multicolumn{8}{l}{\textit{Spatiotemporal Refinement}} \\
-0.0833 & 0.2019 & \phantom{0}324 & $2.405 \times 10^{-1}$ & $6.436 \times 10^{-2}$ & $2.932 \times 10^{-1}$ & ---  & 0.02 \\
-0.0500 & 0.1576 & \phantom{0}455 & $1.856 \times 10^{-1}$ & $4.168 \times 10^{-2}$ & $2.423 \times 10^{-1}$ & 1.76 & 0.03 \\
-0.0312 & 0.1067 & \phantom{0}678 & $1.413 \times 10^{-1}$ & $2.551 \times 10^{-2}$ & $1.715 \times 10^{-1}$ & 1.26 & 0.05 \\
-0.0182 & 0.0787 & 1388           & $4.195 \times 10^{-2}$ & $1.450 \times 10^{-2}$ & $1.075 \times 10^{-1}$ & 1.85 & 0.14 \\
+\multicolumn{7}{l}{\emph{Model (ii): Nonlinear circulation and congestion (CPU $= 37.91\text{ s}$, Action $= 21.4948$, Particle $\mathrm{SW}_2 = 5.143 \times 10^{-2}$)}} \\
+\midrule
+ 1 & $1.300 \times 10^{0}$  & ---   & $5.142 \times 10^{-17}$ & $2.000 \times 10^{0}$  & $1.621 \times 10^{0}$  & $8.882 \times 10^{-16}$ \\
+ 2 & $1.189 \times 10^{0}$  & 0.915 & $1.335 \times 10^{-16}$ & $1.492 \times 10^{-1}$ & $5.059 \times 10^{-2}$ & $1.776 \times 10^{-15}$ \\
+ 3 & $4.163 \times 10^{-1}$ & 0.350 & $1.485 \times 10^{-16}$ & $7.957 \times 10^{-3}$ & $4.575 \times 10^{-3}$ & $3.553 \times 10^{-15}$ \\
+ 5 & $5.106 \times 10^{-2}$ & 0.350 & $1.171 \times 10^{-16}$ & $8.893 \times 10^{-4}$ & $1.192 \times 10^{-3}$ & $2.665 \times 10^{-15}$ \\
+10 & $2.687 \times 10^{-4}$ & 0.350 & $1.348 \times 10^{-16}$ & $4.616 \times 10^{-6}$ & $7.430 \times 10^{-5}$ & $2.665 \times 10^{-15}$ \\
+14 & $4.041 \times 10^{-6}$ & 0.350 & $1.435 \times 10^{-16}$ & $7.190 \times 10^{-8}$ & $9.050 \times 10^{-6}$ & $1.776 \times 10^{-15}$ \\
+\midrule
+\multicolumn{7}{l}{\emph{Model (iii): Density-independent drift (CPU $= 39.45\text{ s}$, Action $= 20.7055$, Particle $\mathrm{SW}_2 = 5.415 \times 10^{-2}$)}} \\
+\midrule
+ 1 & $1.300 \times 10^{0}$  & ---   & $5.659 \times 10^{-17}$ & $2.000 \times 10^{0}$  & $1.595 \times 10^{0}$  & $1.776 \times 10^{-15}$ \\
+ 2 & $1.187 \times 10^{0}$  & 0.913 & $1.401 \times 10^{-16}$ & $1.098 \times 10^{-1}$ & $3.858 \times 10^{-2}$ & $3.553 \times 10^{-15}$ \\
+ 3 & $4.156 \times 10^{-1}$ & 0.350 & $1.275 \times 10^{-16}$ & $6.024 \times 10^{-4}$ & $9.379 \times 10^{-4}$ & $2.665 \times 10^{-15}$ \\
+ 5 & $5.091 \times 10^{-2}$ & 0.350 & $1.341 \times 10^{-16}$ & $1.687 \times 10^{-8}$ & $4.301 \times 10^{-6}$ & $2.665 \times 10^{-15}$ \\
+10 & $2.674 \times 10^{-4}$ & 0.350 & $1.091 \times 10^{-16}$ & $1.078 \times 10^{-15}$ & $1.791 \times 10^{-9}$ & $8.882 \times 10^{-16}$ \\
+14 & $4.012 \times 10^{-6}$ & 0.350 & $1.091 \times 10^{-16}$ & $1.078 \times 10^{-15}$ & $1.791 \times 10^{-9}$ & $8.882 \times 10^{-16}$ \\
 \bottomrule
 \end{tabular}
+\caption{Fixed-point convergence for the baseline 2D maze experiments across the three drift models ($\kappa = 0.12$, $N_t = 50$, $h_{\max} = 0.06$, $\theta = 0.65$). Density increments are evaluated on the damped iterate $\rho^n = (1-\theta)\rho^{n-1} + \theta p^n$, while boundary marginal $L^1$ and 32-direction sliced Wasserstein-2 ($\mathrm{SW}_2$) errors are reported on the matched factor pair $p^n = \Phi^n \hat{\Phi}^n$ prior to terminal rescaling.}
+\label{tab:maze_convergence}
 \end{table}
 
 
-\vspace{0.3cm}
 
-Conversely, for too large $\displaystyle \Delta t$ relative to maze size can induce boundary 
-penetration i.e. the characteristic displacement exceeds the "thickness" of boundary from 
-which it penetrates. This also observed also as for non-convex and narrow interior holes, 
-a single-step sign-distance projection (without taken into account the previous jump position) 
-of $\displaystyle \hat{y} =y-2\chi ( y) \nabla \chi ( y)\mathbf{1}_{\left\{\chi ( y) < 0\right\}}$ 
-fails to detect penetration if the half step lands entirely across the interior or project 
-the foot onto the wrong face when crosses the medial axis. Fro instance suppose the wall 
-of width $\displaystyle 0.26$ with $\displaystyle h_{\text{max}} =0.04$ and $\displaystyle 
-C_{\text{CFL}} =10$, one stepproduces $\displaystyle \Delta x=C_{\text{CFL}} h_{\text{max}} 
-=0.40 >0.26$ completely tunnelling trhough the hole without even triger subroutine check 
-for $\displaystyle \chi < 0$. This phenomena is exacerbated as $\displaystyle t\rightarrow T$ 
-by steep lagarithmic gradient $\displaystyle \nabla \log \varphi _{T}$ which, in this my setting 
-for Gaussian-decayed distribution $\displaystyle \mu _{\text{targ}}$ for idstnace 
-$\displaystyle d=0.5$ units from target, the terminal potential gradient pull strongly 
-the particles with magnitude $\displaystyle \Vert \nabla \log \varphi _{T}\Vert $ approximately 
-$\displaystyle d/\sigma _{T}^{2} =200$ times, where $\displaystyle \sigma _{T}^{2}$ is length 
-strength parameter. This give exfective potential penalty of $\displaystyle 200\times 0.5$ and 
-physical control drift $\displaystyle \alpha ^{*} =2\kappa \Vert \nabla \log \varphi _{T}\Vert =48$ 
-unit per sec. However the domain must also be well-constructed and ensure there is path joining 
-the target to initial distribution. 
+Since no closed-form solution is available on the nonconvex maze domain, the
+reference solution $\varphi_{\mathrm{ref}}$ is computed on a finer space--time
+grid (requested $h_{\mathrm{req}} = 0.035$, yielding $N = 3344$ nodes and
+measured $h_{\max} = 0.0459$). To gauge the sensitivity of this numerical
+reference itself, doubling the temporal reference grid from $N_t = 320$ to
+$N_t = 640$ on the fine mesh alters the lumped $L^2$ field by
+$1.515 \times 10^{-2}$, while refining the spatial reference mesh from
+$h_{\mathrm{req}} = 0.045$ to $h_{\mathrm{req}} = 0.035$ at $N_t = 320$
+alters the $L^2$ field by $1.527 \times 10^{-2}$.
 
-The figure \ref{fig:disconnected_1d} illustrate this idea. For disconnected 
-domain $\displaystyle [ -1,0] \cup [ 1,2]$ and large terminal 
-gradient blow-up. Here $\displaystyle \mu _{\text{init}}$ concentrated around 
-first half of the domain while $\displaystyle \mu _{\text{targ}}$ is on the otherside.
-It is obvious that there is no solution such that $\displaystyle \rho _{T} =\mu _{\text{targ}}$ \ 
-is any sense. Here the Skorokhond reflection at $\displaystyle \{-1,0\}$ and $\displaystyle \{1,2\}$ 
-prevent characteristic path from crossing infeasible domain 
-$\displaystyle \mathbb{R} -\mathcal{D} =( 0,1)$. And at the same time the terminal steep 
-Gaussian tail distibution $\displaystyle \nabla \log \varphi _{T} \approx 
-( x_{T} -x) /\sigma _{T}^{2} \in [ 355,591]$. For $\displaystyle t\ll T$ 
-the (backward) heat semigroup $\displaystyle \varphi _{t} =\mathcal{U}_{t,T} \varphi _{T}$ 
-exponentially damps non-constant mode on left half domain at the spectral-gap rate 
-$\displaystyle e^{-\pi ^{2} \kappa ( T-t)}$ and maintain flat potential norm 
-gradient $\displaystyle \Vert \nabla \log \varphi _{t}\Vert _{L^{\infty }\left(\text{left half of }
-\mathcal{D}\right)} \ll 1$ over at the begining of $\displaystyle t$. As $\displaystyle t
-\rightarrow T$ the control will try to match the terminal boundary condition and violently 
-leat to frequent reflection. 
+Given two successive refinement levels $m-1$ and $m$, the empirical order of
+convergence (EOC) is measured as
+$\mathrm{EOC} = \log(\mathrm{err}_2^m / \mathrm{err}_2^{m-1}) /
+\log(\Delta t^m / \Delta t^{m-1})$ for temporal refinement and
+$\log(\mathrm{err}_2^m / \mathrm{err}_2^{m-1}) /
+\log(h_{\max}^m / h_{\max}^{m-1})$ for spatial and coupled refinement. The
+mass-weighted nodal error norms evaluated over the overlapping reference nodes
+$i \in \cI_{\Delta x}$ at $t = 0$ are defined by
+\begin{equation}\label{eq:nodal-err-norms}
+\begin{aligned}
+\mathrm{err}_p(\varphi) &= \left( {\textstyle\sum}_{i \in \cI_{\Delta x}}
+\tilde{m}_i \abs{\varphi_{\mathrm{interp}}(0, x_i) - \varphi_{\mathrm{ref}}(0, x_i)}^p
+\right)^{1/p}, \\
+\mathrm{err}_\infty(\varphi) &= \max_{i \in \cI_{\Delta x}}
+\abs{\varphi_{\mathrm{interp}}(0, x_i) - \varphi_{\mathrm{ref}}(0, x_i)},
+\end{aligned}
+\end{equation}
+with $\mathrm{err}_2(\grad\varphi)$ evaluated analogously on the recovered
+nodal gradients and $\tilde{m}_i$ rescaled to preserve total reference mass over
+the overlapping triangulated region.
 
-\vspace{0.3cm}
+Table~\ref{tab:frozen_convergence} summarizes all three refinement sweeps. In
+the temporal refinement block (fixed fine mesh $h_{\max} = 0.0459$ compared
+against $N_t = 640$ on the same mesh), $\mathrm{err}_2(\varphi)$ decreases
+monotonically from $1.293 \times 10^{-1}$ at $\Delta t = 0.2000$ to
+$1.339 \times 10^{-2}$ at $\Delta t = 0.0028$, while the gradient error
+$\mathrm{err}_2(\grad\varphi)$ drops from $1.273 \times 10^0$ to
+$4.878 \times 10^{-2}$. However, the temporal EOC starts at $0.75$ and $0.61$
+for coarse steps and then stagnates at $0.31, 0.28, 0.29$, and $0.36$ across
+$\Delta t \in [0.0063, 0.0250]$ as accumulated spatial interpolation error
+competes with temporal discretization error. On the final two rows
+($\Delta t = 0.0042, 0.0028$), the EOC rises to $0.67$ and $1.05$; because
+the finest difference $\mathrm{err}_2(\varphi) = 1.339 \times 10^{-2}$
+($N_t = 360$) is comparable to the reference-doubling change
+$1.515 \times 10^{-2}$ ($N_t = 320 \to 640$), this apparent acceleration is
+an artifact of approaching the finite numerical reference, and inferring an
+asymptotic temporal rate from those last two rows would be unreliable.
 
-Note that the full nonlinear solver incured the discrete adjoint error for forward 
-backward propagations almost to $\displaystyle 10^{-15}$ for all steps. Notably the 
-damped outer density residual $\displaystyle \left\Vert \rho ^{n} -\rho ^{n-1}\right\Vert _{L^{1}}$ 
-across different spatial operator splitting {\fontfamily{pcr}\selectfont Lie} vs 
-{\fontfamily{pcr}\selectfont Strang} or choice of quadrature stecils including 
-{\fontfamily{pcr}\selectfont axial4,axial5,gh9}, and monte-carlo {\fontfamily{pcr}\selectfont MC} 
-give very identical convergence curve as illustrated in graph \ref{fig:fig2_splitting_stencils}.
+In the spatial refinement block (fixed $\Delta t = 0.0063$, $N_t = 160$,
+compared against $h_{\mathrm{req}} = 0.035$ at the same $N_t = 160$), both
+$\mathrm{err}_2(\varphi)$ and $\mathrm{err}_2(\grad\varphi)$ decrease
+steadily from $1.539 \times 10^{-1}$ and $4.649 \times 10^{-1}$
+($h_{\max} = 0.2019$, $324$ nodes) down to $1.210 \times 10^{-2}$ and
+$8.472 \times 10^{-2}$ ($h_{\max} = 0.0610$, $2121$ nodes). The resulting
+EOCs ($1.78, 1.63, 2.77, 2.44$) reflect near-second-order $P_1$ spatial
+accuracy, with the elevated values on the finest two meshes again partially
+influenced by proximity to the $h_{\mathrm{req}} = 0.035$ reference (whose
+own $0.045 \to 0.035$ sensitivity is $1.527 \times 10^{-2}$). Finally, in the
+coupled spatiotemporal refinement block ($\Delta t \propto h_{\max}$ against
+$h_{\mathrm{req}} = 0.035, N_t = 320$), balancing space and time avoids
+interpolation-error stagnation and maintains consistent EOCs of $1.76, 1.26$,
+and $1.85$, reducing $\mathrm{err}_2(\varphi)$ from $6.436 \times 10^{-2}$ to
+$1.450 \times 10^{-2}$ in only $0.14\text{ s}$.
 
-\begin{figure}[htbp]
+
+% ==============================================================================
+% TABLE 2: Inner Linear Solve with Frozen Field (All Rows)
+% ==============================================================================
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{rrrccccc}
+\toprule
+$\Delta t$ & $h_{\max}$ & $|\cI_{\Delta x}|$ & $\mathrm{err}_\infty(\varphi)$ & $\mathrm{err}_2(\varphi)$ & $\mathrm{err}_2(\nabla\varphi)$ & EOC & CPU (s) \\
+\midrule
+\multicolumn{8}{l}{\emph{Temporal Refinement (fixed fine mesh $h_{\max} = 0.0459$, $|\cI_{\Delta x}| = 3344$)}} \\
+\midrule
+0.2000 & 0.0459 & 3344 & $3.537 \times 10^{-1}$ & $1.293 \times 10^{-1}$ & $1.273 \times 10^{0}$  & ---  & 0.38 \\
+0.1000 & 0.0459 & 3344 & $2.206 \times 10^{-1}$ & $7.692 \times 10^{-2}$ & $6.987 \times 10^{-1}$ & 0.75 & 0.27 \\
+0.0500 & 0.0459 & 3344 & $1.455 \times 10^{-1}$ & $5.039 \times 10^{-2}$ & $3.921 \times 10^{-1}$ & 0.61 & 0.24 \\
+0.0250 & 0.0459 & 3344 & $9.533 \times 10^{-2}$ & $4.072 \times 10^{-2}$ & $2.420 \times 10^{-1}$ & 0.31 & 0.29 \\
+0.0125 & 0.0459 & 3344 & $6.497 \times 10^{-2}$ & $3.358 \times 10^{-2}$ & $1.609 \times 10^{-1}$ & 0.28 & 0.43 \\
+0.0083 & 0.0459 & 3344 & $5.486 \times 10^{-2}$ & $2.985 \times 10^{-2}$ & $1.261 \times 10^{-1}$ & 0.29 & 0.58 \\
+0.0063 & 0.0459 & 3344 & $4.202 \times 10^{-2}$ & $2.688 \times 10^{-2}$ & $1.035 \times 10^{-1}$ & 0.36 & 0.73 \\
+0.0042 & 0.0459 & 3344 & $2.998 \times 10^{-2}$ & $2.047 \times 10^{-2}$ & $7.468 \times 10^{-2}$ & 0.67 & 0.95 \\
+0.0028 & 0.0459 & 3344 & $1.930 \times 10^{-2}$ & $1.339 \times 10^{-2}$ & $4.878 \times 10^{-2}$ & 1.05 & 1.26 \\
+\midrule
+\multicolumn{8}{l}{\emph{Spatial Refinement (fixed $\Delta t = 0.0063$, $N_t = 160$)}} \\
+\midrule
+0.0063 & 0.2019 &  324 & $1.967 \times 10^{-1}$ & $1.539 \times 10^{-1}$ & $4.649 \times 10^{-1}$ & ---  & 0.05 \\
+0.0063 & 0.1576 &  455 & $1.232 \times 10^{-1}$ & $9.901 \times 10^{-2}$ & $3.431 \times 10^{-1}$ & 1.78 & 0.05 \\
+0.0063 & 0.1067 &  678 & $9.531 \times 10^{-2}$ & $5.238 \times 10^{-2}$ & $2.289 \times 10^{-1}$ & 1.63 & 0.09 \\
+0.0063 & 0.0787 & 1388 & $6.404 \times 10^{-2}$ & $2.254 \times 10^{-2}$ & $1.139 \times 10^{-1}$ & 2.77 & 0.24 \\
+0.0063 & 0.0610 & 2121 & $5.676 \times 10^{-2}$ & $1.210 \times 10^{-2}$ & $8.472 \times 10^{-2}$ & 2.44 & 0.43 \\
+\midrule
+\multicolumn{8}{l}{\emph{Coupled Spatiotemporal Refinement ($\Delta t \propto h_{\max}$)}} \\
+\midrule
+0.0833 & 0.2019 &  324 & $2.405 \times 10^{-1}$ & $6.436 \times 10^{-2}$ & $2.932 \times 10^{-1}$ & ---  & 0.02 \\
+0.0500 & 0.1576 &  455 & $1.856 \times 10^{-1}$ & $4.168 \times 10^{-2}$ & $2.423 \times 10^{-1}$ & 1.76 & 0.03 \\
+0.0312 & 0.1067 &  678 & $1.413 \times 10^{-1}$ & $2.551 \times 10^{-2}$ & $1.715 \times 10^{-1}$ & 1.26 & 0.05 \\
+0.0182 & 0.0787 & 1388 & $4.195 \times 10^{-2}$ & $1.450 \times 10^{-2}$ & $1.075 \times 10^{-1}$ & 1.85 & 0.14 \\
+\bottomrule
+\end{tabular}
+\caption{Error convergence and computational runtime for the inner linear solve with frozen fields $b(x) = (\cos x_2, \sin x_1)$, $r(t,x) = (1 + \tfrac{1}{2}\cos(\pi t))\sin x_1 \cos x_2$, and $\varphi(T,x) = 1 + \cos x_1 \cos x_2$. Errors are measured at $t = 0$ against a finer numerical reference ($h_{\mathrm{req}} = 0.035$, $N_t = 640$ for temporal refinement, $N_t = 160$ for spatial refinement, and $N_t = 320$ for coupled refinement).}
+\label{tab:frozen_convergence}
+\end{table}
+
+% ==============================================================================
+% FIGURE 1: 2D Maze Density Evolution and Particle Trajectories
+% ==============================================================================
+% Requires \usepackage{subcaption} in your preamble
+\begin{figure}[ht]
     \centering
-    \includegraphics[width=0.92\linewidth]{assets/fig2_splitting_stencils}
-    \caption{(a)~$\mathrm{err}_{2}(\varphi)$ versus $\Delta t$ illustrating
-    second-order Strang versus first-order Lie scaling on a fine mesh
-    ($h_{\max} = 0.04$) alongside the $\mathcal{O}(h^{2}/\Delta t)$ secular
-    dissipation upturn on a coarse mesh ($h_{\max} = 0.11$);
-    (b)~$L^{2}$ discrepancy of \texttt{axial4}, \texttt{axial5}, and
-    $32$-sample antithetic Monte Carlo stencils relative to the tensor-product
-    benchmark \texttt{GH9}.}
-    \label{fig:fig2_splitting_stencils}
-\end{figure}
-
-Furthermore, adopting a log-domain implementation significantly eliminates floating-point 
-overflow, i.e. setting $f=\log \varphi ,g=\log\hat{\varphi }$. This is particularly important 
-for low diffusion level (e.g. $\kappa < 0.02$) which when evaluate raw density 
-(which create order of $\exp\left( -\Vert x-y\Vert ^{2} /( 4\kappa \Delta t)\right) 
-\sim e^{-100}$) \ causes underflow and division-by-zero in Sinkhorn scaling map. 
-Using log-domain also helps with small negative oscillations near sharp boundary due 
-to dispersion induced by P1 dispersion, which can cause Birkhoff-Bushell contraction 
-to fail. In other word the normalize map $\displaystyle \rho =\exp (\log \rho -\log Z) >0$ 
-is ensured by construction positive strictly.
-
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.92\linewidth]{assets/fig_disconnected_1d}
-  \caption{Topological obstruction and terminal gradient blow-up on the
-  disconnected domain $\Omega = [-1,0] \cup [1,2]$: (a)~particles initialized
-  in $\mu_{\mathrm{init}}$ on $[-1,0]$ are blocked by the forbidden gap $(0,1)$
-  and accumulate in a boundary layer at $x = 0^{-}$ near $t \to T^{-}$;
-  (b)~temporal evolution of $\|\nabla \log \varphi_{t}\|_{L^{\infty}([-1,0])}$
-  showing exponential blow-up as $t \to T^{-}$.}
-  \label{fig:disconnected_1d}
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig1_density.png}
+        \caption{Finite-element nodal density $\rho(t,x)$}
+        \label{fig:maze_density}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig1_particles.png}
+        \caption{$N_p = 1600$ independent reflected Brownian particles with $8$ highlighted sample paths}
+        \label{fig:maze_particles}
+    \end{subfigure}
+    \caption{Approximated density flow solution $\rho(t,x)$ alongside controlled Euler--Maruyama particle trajectories on the 2D maze for the convolution-and-forcing model with baseline parameters $\kappa = 0.12$, $N_t = 50$, and $h_{\max} = 0.06$ ($N = 1388$ nodes). With damping factor $\theta = 0.65$, the outer iteration converges in $n = 14$ sweeps, attaining a damped $L^1$ density residual of $\|\Delta\rho^{14}\|_{L^1} = 4.208 \times 10^{-6}$ (raw $L^1$ residual $2.271 \times 10^{-7}$, $\|\Delta\rho^{14}\|_{L^\infty} = 4.903 \times 10^{-5}$), a terminal particle sliced Wasserstein-2 discrepancy of $\mathrm{SW}_2 = 5.143 \times 10^{-2}$ ($0$ terminal particles outside $\cD$, $23548$ reflected wall hits), and a total wall-clock execution time of $54.72\text{ s}$.}
+    \label{fig:maze_evolution}
 \end{figure}
 
 
-\section{Conclusion}
+The choice of $\Delta t$ in the reflected semi-Lagrangian $P_1$ scheme must
+balance two competing mechanisms: (1) local temporal splitting and
+characteristic stepping error, and (2) accumulated spatial interpolation
+error. When $\Delta t$ is chosen too small relative to $h_{\max}$ such that the
+Courant number $C_{\mathrm{CFL}} = \norm{b}_\infty \Delta t / h_{\max} \to 0$
+and the characteristic diffusive jump $\sqrt{6\kappa \Delta t} \ll h_{\max}$,
+the displaced quadrature footpoints
+$x_i + b(x_i)\Delta t + \sqrt{2\kappa \Delta t}\,\xi_a$ remain trapped inside
+their host triangle $K \in \cT_h$. As $T/\Delta t \to \infty$, repeated convex
+barycentric averaging within the same element acts as an artificial numerical
+viscosity of magnitude $\cO(h_{\max}^2 / \Delta t)$. This secular dissipation is
+directly confirmed in Figure~\ref{fig:splitting_stencils}(a): on the fine mesh
+($h_{\mathrm{req}} = 0.04$), both Strang and Lie splitting errors decrease
+smoothly across all tested steps, whereas on the coarse mesh
+($h_{\mathrm{req}} = 0.11$), $\mathrm{err}_2(\varphi)$ exhibits a pronounced
+$\cO(h^2/\Delta t)$ upturn as $\Delta t$ is refined too aggressively. Notice
+also that the Strang and Lie curves on $h_{\mathrm{req}} = 0.04$ lie very
+close to one another; because both share the same reflected semi-Lagrangian
+middle step, the observed slope combines transport, interpolation, boundary
+reflection, and splitting errors, and symmetric placement of the reaction
+factors alone does not confer global second-order temporal accuracy on the full
+reflected scheme.
+
+Conversely, setting $\Delta t$ too large relative to the maze obstacle
+thickness introduces boundary-penetration hazards. Around narrow nonconvex
+interior holes, a naive single-step signed-distance projection
+$\hat{y} = y - 2\chi(y)\grad\chi(y)\mathbf{1}_{\{\chi(y)<0\}}$---which ignores
+the travel segment from the previous point---fails to detect obstacle
+crossing if the full displacement lands on the far side of an interior wall,
+or projects the footpoint onto the wrong boundary face once it crosses the
+medial axis. For instance, given a wall of width $0.26$ with
+$h_{\max} = 0.04$ and $C_{\mathrm{CFL}} = 10$, a single step produces a
+displacement of $C_{\mathrm{CFL}} h_{\max} = 0.40 > 0.26$, completely
+tunneling through the obstacle without ever triggering $\chi < 0$. This hazard
+is exacerbated as $t \to T$ by the steep logarithmic gradient
+$\grad \log \Phi_T$: under our Gaussian-decayed target marginal
+($\sigma_T = 0.055$), a particle at distance $d = 0.5$ from the target support
+experiences a terminal potential pull of order
+$\norm{\grad \log \Phi_T} \approx d / \sigma_T^2 \approx 165$, corresponding
+to a physical control drift
+$2\kappa \norm{\grad \log \Phi_T} \approx 40\text{ units per second}$. To
+eliminate tunneling, our solver evaluates exact ray-segment boundary
+intersections with multi-bounce mirror reflection (up to $8$ bounces per step)
+inside the semi-Lagrangian operator and couples it with $8$-substep reflected
+Euler--Maruyama integration for particle trajectories.
+
+Figure~\ref{fig:splitting_stencils}(b) further compares the $L^2$ discrepancy
+of the \texttt{axial4}, \texttt{axial5}, and $32$-sample antithetic Monte Carlo
+(\texttt{MC}) quadrature stencils against the tensor-product benchmark
+\texttt{GH9} on $h_{\mathrm{req}} = 0.07$. The deterministic moment-matching
+stencils (\texttt{axial4} and \texttt{axial5}) remain substantially closer to
+\texttt{GH9} than the fixed $32$-sample \texttt{MC} rule, whose empirical
+covariance deviates from the identity matrix $I_2$.
+
+Furthermore, implementing the entire forward--backward sweep in the log-domain
+($f = \log \Phi$, $h = \log \hat{\Phi}$) via stabilized log-sum-exp operations
+eliminates floating-point underflow and overflow. This is critical at low
+diffusion (e.g., $\kappa < 0.02$), where evaluating raw transition densities of
+order $\exp(-\norm{x - y}^2 / (4\kappa \Delta t)) \sim e^{-100}$ would trigger
+underflow and division-by-zero in the Sinkhorn scaling updates. Combined with
+the nonnegative convex $P_1$ stencil weights, the log-domain formulation
+prevents negative dispersive oscillations near steep fronts and guarantees
+strictly positive reconstructed densities $p = \exp(f + h) > 0$ by
+construction.
 
 
 
-% \clearpage
-% \bibliographystyle{plainnat}
-% \bibliography{references}
+% ==============================================================================
+% FIGURE 2: Splitting, O(h^2/dt) Secular Dissipation & Quadrature Stencils
+% ==============================================================================
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig2_splitting_stencils.png}
+\caption{(a) $\mathrm{err}_2(\varphi)$ versus time step $\Delta t$ comparing symmetric (Strang) and Lie splitting on a fine mesh ($h_{\mathrm{req}} = 0.04$) alongside the $\mathcal{O}(h^2/\Delta t)$ secular dissipation upturn on a coarse mesh ($h_{\mathrm{req}} = 0.11$); (b) $L^2$ discrepancy of the \texttt{axial4}, \texttt{axial5}, and 32-sample antithetic Monte Carlo (\texttt{MC}) quadrature stencils relative to the tensor-product benchmark \texttt{GH9} on a mesh with $h_{\mathrm{req}} = 0.07$.}
+\label{fig:splitting_stencils}
+\end{figure}
+
+% % ==============================================================================
+% % FIGURE 3: 1D Space-Time 3D Density Surfaces
+% % ==============================================================================
+% \begin{figure}[ht]
+% \centering
+% \includegraphics[width=0.95\linewidth]{figures/fig3_1d_surfaces.png}
+% \caption{One-dimensional space-time density surfaces $\rho(t,x)$ and $10$ controlled particle trajectories on $[-1, 1]$ ($N = 181$, $N_t = 80$, $55$-iteration budget) across four $(\kappa, \gamma)$ regimes: pure Schr\"odinger bridge ($\kappa = 0.12, \gamma = 0.0$, converged with terminal $L^1$ error $1.013 \times 10^{-7}$), low diffusion ($\kappa = 0.012, \gamma = 0.0$, terminal $L^1 = 7.723 \times 10^{-3}$), strong repulsion ($\kappa = 0.04, \gamma = +0.60$, terminal $L^1 = 8.329 \times 10^{-1}$), and attractive interaction ($\kappa = 0.015, \gamma = -0.35$, terminal $L^1 = 5.376 \times 10^{-1}$).}
+% \label{fig:1d_surfaces}
+% \end{figure}
+
+
+% ==============================================================================
+% FIGURE 4: 1D Multi-Regime Convergence Diagnostics
+% ==============================================================================
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/fig4_regime_diagnostics.png}
+    \caption{Convergence diagnostics across the four 1D $(\kappa, \gamma)$ regimes of Figure~\ref{fig:figures/1d_surfaces}: (a) successive pair increment $\|\Delta\rho_{\mathrm{raw}}^n\|_{L^1}$; (b) log-normalization gap $\max_k |\log Z_k|$; (c) unnormalized pair-density $L^1$ defect $\|\int \rho_{\mathrm{pair}}\,\mathrm{d}x - 1\|_\infty$; (d) terminal potential residual $\|\Delta f_T^n\|_\infty$.}
+    \label{fig:1d_diagnostics}
+\end{figure}
+
+To probe the solver beyond the moderate coupling of the 2D maze, Iexamine a one-dimensional reflected McKean--Vlasov bridge on $[-1, 1]$ ($N = 181$ uniform nodes, $N_t = 80$) transporting an asymmetric bimodal initial distribution to a trimodal target across wide sweeps of diffusivity $\kappa$ and Gaussian interaction strength $\gamma$. Figures~\ref{fig:1d_surfaces} and \ref{fig:1d_diagnostics} present four representative regimes under a $55$-iteration budget ($\sigma = 0.22$, tolerance $10^{-7}$), while Figure~\ref{fig:1d_extreme} displays six extreme parameter regimes ($45$-iteration budget, $\sigma = 0.20$, $\theta = 0.65$).
+
+In the pure Schr\"odinger bridge regime ($\kappa = 0.12, \gamma = 0.0$), the solver converges smoothly within the budget to a terminal $L^1$ error of $1.013 \times 10^{-7}$, with monotonic decay in both the successive pair increment $\|\Delta \rho_{\mathrm{raw}}^n\|_{L^1}$ and the terminal potential residual $\|\Delta f_T^n\|_\infty$, while $\max_k |\log Z_k|$ and the pair-density $L^1$ defect stay near machine precision ($\sim 10^{-14}$). Reducing diffusivity by an order of magnitude to $\kappa = 0.012$ ($\gamma = 0.0$) drives the entropic interpolation toward a sharp, nearly deterministic Monge--Kantorovich optimal transport plan with high mesh P\'eclet number $\mathrm{Pe}_h = \|b\|_\infty h / (2\kappa) \gg 1$; while exact mass conservation is preserved throughout, the contraction rate slows substantially and the iteration terminates at the 55-sweep limit with terminal $L^1$ residual $7.723 \times 10^{-3}$.
+
+When strong nonlocal interactions are activated, the outer fixed-point behavior changes qualitatively. Under strong repulsion ($\kappa = 0.04, \gamma = +0.60$, $|\gamma|/\kappa = 15$), high density is heavily penalized and mass spreads rapidly outward toward the reflecting boundaries $x = \pm 1$, triggering frequent Skorokhod reflections; at this coupling strength the single-loop Picard--Sinkhorn map fails to contract within the 55-sweep budget and stops with terminal $L^1$ error $8.329 \times 10^{-1}$. Conversely, under attractive coupling ($\kappa = 0.015, \gamma = -0.35$, $|\gamma|/\kappa \approx 23.3$), particles are drawn toward dense concentrated clusters. Once $|\gamma|/\kappa$ exceeds the critical bifurcation threshold, nonlocal feedback amplifies density perturbations and the iteration enters a sustained oscillatory cycle across all four diagnostic metrics in Figure~\ref{fig:1d_diagnostics}, terminating with terminal $L^1$ error $5.376 \times 10^{-1}$. Accordingly, the three non-converged panels in Figure~\ref{fig:1d_surfaces} represent finite iterates rather than converged fixed points, confirming that the fast contraction observed on the weakly coupled 2D maze does not extend uniformly to stiff one-dimensional interaction regimes without additional continuation or stronger damping.
+
+Figure~\ref{fig:1d_extreme} further maps the qualitative transport morphology across six extreme $(\kappa, \gamma)$ pairs: vanishing noise ($\kappa = 0.004, \gamma = 0$) produces razor-thin bifurcating optimal-transport filaments, whereas high noise ($\kappa = 0.25, \gamma = 0$) induces broad wall-reflecting dispersion; strong repulsion ($\gamma = +0.80, +0.65$) forces crowd expansion and separated channels pressed toward $x = \pm 1$, while attractive coupling ($\gamma = -0.30, -0.45$) drives focused cohesive pinching and metastable cluster merging.
+
+% ==============================================================================
+% FIGURE 5: 1D Extreme Parameter Regimes (3x2)
+% ==============================================================================
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig5_1d_extreme_transport.png}
+\caption{One-dimensional space-time transport plans and $14$ controlled particle trajectories under six extreme parameter regimes ($N = 181$, $N_t = 80$, $45$-iteration budget), illustrating vanishing-noise filamentation ($\kappa = 0.004, \gamma = 0$), high-noise wall-reflecting dispersion ($\kappa = 0.25, \gamma = 0$), strong repulsive crowd expansion ($\kappa = 0.015, \gamma = +0.80$), cohesive attraction ($\kappa = 0.015, \gamma = -0.30$), low-noise repulsion ($\kappa = 0.005, \gamma = +0.65$), and diffusive aggregation ($\kappa = 0.08, \gamma = -0.45$).}
+\label{fig:1d_extreme}
+\end{figure}
+
+% ==============================================================================
+% FIGURE 6: Disconnected 1D Domain Infeasibility Test
+% ==============================================================================
+% ==============================================================================
+% FIGURE 6: Disconnected 1D Domain Infeasibility Test
+% ==============================================================================
+% \begin{figure}[htbp]
+% \centering
+% \framebox{\parbox{0.9\textwidth}{\centering
+%   \vspace{2.2cm}
+%   \textbf{Figure Placeholder} \\
+%   \small\textit{External image not available: \texttt{figures/fig\_disconnected\_1d.png}}
+%   \vspace{2.2cm}
+% }}
+% \caption{Topological obstruction and terminal gradient blow-up on the disconnected domain $\cD = [-1,0] \cup [1,2]$ (infeasible component mass mismatch $= 1$): (a) particles initialized in $\init$ on $[-1,0]$ are blocked by the forbidden gap $(0,1)$ and accumulate in a boundary layer at $x = 0^-$ as $t \to T^-$; (b) temporal evolution of $\|\nabla \log \varphi_t\|_{L^\infty([-1,0])}$ across $\kappa \in \{0.12, 0.06, 0.025\}$ in the infeasible iteration.}
+% \label{fig:disconnected_1d}
+% \end{figure}
+
+
+
+
+
+
+\paragraph{Sampling Method}
+
+
+\section{Conclusion and Future Works}
+
+
+
+
+\clearpage
+\bibliographystyle{plain} %plainnat
+\bibliography{references}
 \end{document}

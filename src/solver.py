@@ -24,7 +24,7 @@ class Config:
     stencil : str = '5p' # [3p, 5p, 9p, or mc] # [TODO: implement this]
     seed: int = 555
 
-def solve_mfrsb(mesh: Mesh, E: Ekern, SL : StencilOps, c: Config, 
+def solve_entrop(mesh: Mesh, E: Ekern, SL : StencilOps, c: Config, 
                 marginals_func: Callable, logger: Experiment): 
     '''Main Solver'''
     np.random.seed(c.seed)
@@ -39,13 +39,13 @@ def solve_mfrsb(mesh: Mesh, E: Ekern, SL : StencilOps, c: Config,
     prev_diff = None 
     
     for n in range(1, c.N_iter+1):
-        
         inner_time_start = time.perf_counter()
+        
         
         logW, b, r, = E.field(mesh, rho, f, c.kappa)
         ops: list[StencilOps] = [SL.build(mesh, b[k], dt, c.kappa, c.splitting, c.mc_samples, c.seed)
-                                    for k in range(c.Nt)]
-        
+                                    for k in range(c.Nt)
+        ]
         fn, hn = np.empty_like(f), np.empty_like(h) # varphi and varphi_hat (log)
         fn[-1] = f[-1]
 
@@ -120,6 +120,10 @@ def solve_mfrsb(mesh: Mesh, E: Ekern, SL : StencilOps, c: Config,
     return {'rho': rho, 'f': f, 'h': h, 'b': b, 'mu0' : mu0, 'muT': muT,
             'opt_alpha': optimal_alpha, 'dt': dt, 'T': c.T, 
             'kappa': c.kappa, 'free_energy' : final_energy, 'endtime': endtime}
+
+
+def solve_emfg_proximal(mesh: Mesh, E: Ekern, SL: StencilOps, c: Config):
+    pass
 
 
 def sim_traj(mesh: Mesh, sol, substeps=4, seed=555):

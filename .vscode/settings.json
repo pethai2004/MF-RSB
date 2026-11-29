@@ -9,8 +9,23 @@
         "**/main.aux": true,
         "**/main.log": true,
         "**/main.gz": true,
-        "**/main.out": true
+        "**/main.out": true,
+        "**/slide_main.aux": true,
+        "**/slide_main.log": true,
+        "**/slide_main.gz": true,
+        "**/slide_main.out": true,
+        "**/mean_field_bridge.aux": true,
+        "**/mean_field_bridge.log": true,
+        "**/mean_field_bridge.gz": true,
+        "**/mean_field_bridge.out": true
     },
     "python-envs.defaultEnvManager": "ms-python.python:conda",
-    "python-envs.defaultPackageManager": "ms-python.python:conda"
+    "python-envs.defaultPackageManager": "ms-python.python:conda",
+    "python-envs.pythonProjects": [
+        {
+            "path": ".",
+            "envManager": "ms-python.python:venv",
+            "packageManager": "ms-python.python:pip"
+        }
+    ]
 }

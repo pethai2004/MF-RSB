@@ -1,10 +1,5 @@
-
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{mymath}[2026 Mathematical Template]
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% 1. PACKAGES
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \RequirePackage{
     amsmath,amssymb,amsfonts,amsthm,
@@ -14,46 +9,40 @@
 }
 \RequirePackage{graphicx}
 \RequirePackage{caption}
+\RequirePackage{setspace}
+\RequirePackage[ruled,vlined]{algorithm2e}
+\RequirePackage{natbib}
+\RequirePackage{hyperref}
+\RequirePackage{cleveref}
 
 \captionsetup[figure]{
-    font=small,
+    font=footnotesize,
     labelfont=bf,
     margin=2cm,
     justification=justified,
     singlelinecheck=false
 }
 
-\RequirePackage[ruled,vlined]{algorithm2e}
-\RequirePackage{natbib}
-\RequirePackage{hyperref}
-\RequirePackage{cleveref}
-
-
 \captionsetup[table]{
-  position=bottom,   % Ensures correct spacing when caption is at the bottom
-  font=small,         % Makes the caption font smaller (e.g., small, footnotesize)
-  margin=2cm,
+    position=bottom,
+    font=footnotesize,
+    margin=2cm
 }
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% 2. SECTION FORMATTING
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\AtBeginDocument{\small}
 
 \titleformat{\section}
-    {\normalfont\normalsize\bfseries}{\thesection.}{0.5em}{}
+    {\normalfont\large\bfseries}{\thesection.}{0.5em}{}
 
 \titleformat{\subsection}
-    {\normalfont\small\bfseries}{\thesubsection.}{0.5em}{}
+    {\normalfont\normalsize\bfseries}{\thesubsection.}{0.5em}{}
 
 \titleformat{\subsubsection}
-    {\normalfont\small\itshape}{\thesubsubsection.}{0.5em}{}
+    {\normalfont\normalsize\itshape}{\thesubsubsection.}{0.5em}{}
 
-\titlespacing*{\section}{0pt}{6pt}{3pt}
-\titlespacing*{\subsection}{0pt}{4pt}{2pt}
-\titlespacing*{\subsubsection}{0pt}{3pt}{1pt}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% 3. THEOREM ENVIRONMENTS
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{4pt}{2pt}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
@@ -76,16 +65,6 @@
 \newtheorem*{proposition*}{Proposition}
 \newtheorem*{remark*}{Remark}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% 4. MATHEMATICAL SHORTCUTS
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% 4. MATHEMATICAL SHORTCUTS
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-% Calligraphic letters
 \newcommand{\cA}{\mathcal{A}}
 \newcommand{\cB}{\mathcal{B}}
 \newcommand{\cC}{\mathcal{C}}
@@ -113,7 +92,6 @@
 \newcommand{\cY}{\mathcal{Y}}
 \newcommand{\cZ}{\mathcal{Z}}
 
-% Blackboard bold letters
 \newcommand{\bA}{\mathbb{A}}
 \newcommand{\bB}{\mathbb{B}}
 \newcommand{\bC}{\mathbb{C}}
@@ -141,7 +119,6 @@
 \newcommand{\bY}{\mathbb{Y}}
 \newcommand{\bZ}{\mathbb{Z}}
 
-% Bold letters
 \newcommand{\fA}{\mathbf{A}}
 \newcommand{\fB}{\mathbf{B}}
 \newcommand{\fC}{\mathbf{C}}
@@ -169,7 +146,6 @@
 \newcommand{\fY}{\mathbf{Y}}
 \newcommand{\fZ}{\mathbf{Z}}
 
-% Lowercase bold letters
 \newcommand{\fa}{\mathbf{a}}
 \newcommand{\fb}{\mathbf{b}}
 \newcommand{\fc}{\mathbf{c}}
@@ -178,7 +154,6 @@
 \newcommand{\ff}{\mathbf{f}}
 \newcommand{\fg}{\mathbf{g}}
 \newcommand{\fh}{\mathbf{h}}
-% \newcommand{\fi}{\mathbf{i}}
 \newcommand{\fj}{\mathbf{j}}
 \newcommand{\fk}{\mathbf{k}}
 \newcommand{\fl}{\mathbf{l}}
@@ -196,11 +171,6 @@
 \newcommand{\fx}{\mathbf{x}}
 \newcommand{\fy}{\mathbf{y}}
 \newcommand{\fz}{\mathbf{z}}
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% 5. COMMON SYMBOLS AND OPERATORS
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \newcommand{\eps}{\varepsilon}
 \newcommand{\del}{\partial}
@@ -245,38 +215,44 @@
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\C}{\mathbb{C}}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% 6. FORMATTING
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\one}{\mathbf 1}
+\newcommand{\mass}{M_{\mathrm{lump}}}
 
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{1pt}
+\newcommand{\init}{\mu_{\mathrm{init}}}
+\newcommand{\targ}{\mu_{\mathrm{targ}}}
 
-\setlength{\topsep}{2pt}
-\setlength{\partopsep}{0pt}
-\setlength{\abovedisplayskip}{2pt}
-\setlength{\belowdisplayskip}{2pt}
-\setlength{\abovedisplayshortskip}{2pt}
-\setlength{\belowdisplayshortskip}{2pt}
 
-\setlist{nosep}
+% \setlength{\parindent}{0pt}
+% \setlength{\parskip}{1pt}
+% \setlist{nosep}
+% \setlength{\algomargin}{1em}
 
-\setlength{\algomargin}{1em}
+\AddToHook{env/math/begin}{\everymath{\textstyle}}
+\let\mymath@origfrac\frac
+\AddToHook{env/math/begin}{\renewcommand{\frac}[2]{{\textstyle\mymath@origfrac{#1}{#2}}}}
+\everymath{\textstyle}
+\everydisplay{\textstyle}
+\renewcommand{\frac}[2]{{\textstyle\mymath@origfrac{#1}{#2}}}
+
+\textwidth 147.5mm
+\textheight 234.5mm
+\oddsidemargin 12mm
+\evensidemargin 12mm
+\topmargin 0mm
+\newlength{\refbaselineskip}
+\setlength{\refbaselineskip}{\baselineskip}
+\newcommand{\linespacing}[1]{\baselineskip=#1\refbaselineskip}
 
 \definecolor{linkblue}{RGB}{0,0,180}
 \definecolor{citered}{RGB}{180,0,0}
 
 \hypersetup{
     colorlinks=true,
-    linkcolor=linkblue,  % Equations, sections, theorem references
-    citecolor=citered,   % Bibliography citations
+    linkcolor=linkblue,
+    citecolor=citered,
     urlcolor=linkblue
 }
 
 \widowpenalty=10000
 \clubpenalty=10000
 \emergencystretch=1em
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% END
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

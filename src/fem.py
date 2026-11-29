@@ -1,8 +1,6 @@
 from dataclasses import dataclass, field
 from typing import List, Tuple, Callable
 import time 
-from concurrent.futures import ThreadPoolExecutor
-## [TODO : try adding parallization]
 
 import numpy as np 
 from numpy import linalg, ndarray
@@ -48,24 +46,21 @@ class DOM: # (maybe [TODO]: other outer boundary such as hexagon/curve)
             if np.any(mask): grad_chi[mask] = G[mask]
         
         return chi, grad_chi 
-    # [TODO : dispatch to `_reflect` instead, this func only work for "good" domain]
-    def reflect(self, x: ndarray): # [num_point, dim=2]
-        # compute Skorakhod reflects (eq 17): for chi(x) < 0 : y_hat = y-2*chi(x)*grad_chi
-        x_hat = x.copy()
-        for _ in range(self.n_resolves):
-            chi, grad_chi = self.sdf_gradchi(x_hat)
-            mask = (chi<0.) # (out)
-            if not np.any(mask) : break # no penetration
-            x_hat[mask] -= 2.*chi[mask, None]*grad_chi[mask]
-
-        return x_hat, float(np.maximum(0., -chi).max())
-
-def _reflect(cls, x0, x1, max_bounces=15): #[TODO] imple func, and make dispatch to this
-    # this is similar to `DOM.reflect` but will exactly handle the particle tunnelling
-    # for large step size which `DOM.reflect` completely cannot detect. 
-    # the path will be traced from start to account for this, unlike its predecesor.
     
-    pass
+    
+    # # [TODO : dispatch to `_reflect` instead, this func only work for "good" domain]
+    # def reflect(self, x: ndarray): # [num_point, dim=2]
+    #     # compute Skorakhod reflects (eq 17): for chi(x) < 0 : y_hat = y-2*chi(x)*grad_chi
+    #     x_hat = x.copy()
+    #     for _ in range(self.n_resolves):
+    #         chi, grad_chi = self.sdf_gradchi(x_hat)
+    #         mask = (chi<0.) # (out)
+    #         if not np.any(mask) : break # no penetration
+    #         x_hat[mask] -= 2.*chi[mask, None]*grad_chi[mask]
+
+    #     return x_hat, float(np.maximum(0., -chi).max())
+
+
 @dataclass
 class Mesh:
     nodes : np.ndarray # [N,dim]
@@ -155,27 +150,7 @@ class Mesh:
         self.wall_tree = scipy.sparse.cKDTree(self.wall_mid, balanced_tree=True)
         self.wall_radius = linalg.norm(self.wall_e, axis=1).max()/2.
         
-    # def ass_react(self) -> tuple[csr_matrix, csr_matrix]:
-    #     # precompute derivaitve metric for non-local reaction, return D_l = M_lump^-1 * G_l for l={x,y}
-    #     rs, cs, Zx, Zy = [], [], [], [] # [TODO try use ndim sparse matrix lib]
-    #     # for each vertex pair (i,j) in {0,1,2}^2
-    #     # compute int_K beta_i * partial_x beta_j dx = areaK/3 * partial_x beta_j, for x = {x0, x1} in R^2
-    #     for i in range(3): 
-    #         for j in range(3):
-    #             rs.append(self.elements[:, i])
-    #             cs.append(self.elements[:, j])
-    #             Zx.append(self.area / 3.0 * self.basis_grad[:, j, 0]) # x0
-    #             Zy.append(self.area / 3.0 * self.basis_grad[:, j, 1]) # x1
-    #     rs, cs = np.concatenate(rs), np.concatenate(cs)
-    #     Zx, Zy = np.concatenate(Zx), np.concatenate(Zy)
-    #     Gx = csr_matrix((Zx, (rs, cs)), shape=(self.N, self.N))
-    #     Gy = csr_matrix((Zy, (rs, cs)), shape=(self.N, self.N))
-    #     Dx, Dy = (self.M_lump_inv @ Gx).tocoo(), (self.M_lump_inv @ Gy).tocoo()
-        
-    #     return Gx, Gy # [shape (N, N) for each dim=1,2 etc]
-    
-    def reflect_predec(self, x: ndarray): return self.dom.reflect(x)
-    
+
     def interp(self, x): 
         # get P1 bais weights (barycentric coord), x: [num, dim=2]
         e = self.find(x[:, 0], x[:, 1]) # [num,]
@@ -227,79 +202,13 @@ class Mesh:
     
     def reflect_step(self, start, step_vector, max_bounces=5):
         
-        pos = np.asarray(start, float).copy()
-        disp = np.asarray(step_vector, float).copy()
-        
-        def cross2d(v1, v2): return v1[:, 0] * v2[:, 1] - v1[:, 1] * v2[:, 0]
-
-        for _ in range(max_bounces):
-            # Find particles near boundary walls
-            radius = np.linalg.norm(disp, axis=1)/2 + self.wall_radius + 1e-10
-            nearby = self.btree.query_ball_point(pos + disp/2, radius)
-            
-            # Flatten mappings of which particle is near which wall
-            p_ids = np.repeat(np.arange(len(pos)), [len(w) for w in nearby])
-            w_ids = np.concatenate([w for w in nearby if w])
-            if not len(p_ids): break 
-            
-            # Calculate Ray-Segment Intersection (Cramer's Rule)
-            move_vec, wall_vec = disp[p_ids], self.wall_vectors[w_ids]
-            delta = self.wall_starts[w_ids] - pos[p_ids]
-            den = cross2d(move_vec, wall_vec)
-            
-            valid = np.abs(den) > 1e-15 # Ignore parallel movements
-            hit_time, hit_pos = np.full(len(p_ids), np.inf), np.full(len(p_ids), np.inf)
-            hit_time[valid] = cross2d(delta[valid], wall_vec[valid]) / den[valid]
-            hit_pos[valid]  = cross2d(delta[valid], move_vec[valid]) / den[valid]
-            
-            # Filter hits: must happen during this step, hit the actual wall, and move outward
-            is_hit = valid & (hit_time >= -1e-9) & (hit_time < 1-1e-12) & (hit_pos >= -1e-9) & (hit_pos <= 1+1e-9)
-            is_hit &= np.sum(move_vec * self.wall_normal[w_ids], axis=1) > 1e-14 
-            
-            # Track only the FIRST wall a particle hits
-            first_time = np.full(len(pos), np.inf)
-            np.minimum.at(first_time, p_ids[is_hit], np.maximum(hit_time[is_hit], 0))
-            
-            collided = np.isfinite(first_time)
-            if not np.any(collided): break
-            
-            # Identify which specific wall was hit first
-            hit_wall = np.full(len(pos), len(self.wall_vectors))
-            is_first = np.zeros(len(hit_time), bool)
-            is_first[is_hit] = np.abs(hit_time[is_hit] - first_time[p_ids[is_hit]]) < 1e-8
-            np.minimum.at(hit_wall, p_ids[is_first], w_ids[is_first])
-            
-            # Apply movement to particles that didn't hit anything
-            pos[~collided] += disp[~collided]
-            disp[~collided] = 0
-            
-            # Bounce colliding particles
-            n = self.wall_normal[hit_wall[collided]]
-            t_hit = first_time[collided, None]
-            
-            pos[collided] += t_hit * disp[collided] - 1e-10 * n # Move up to wall
-            rem_disp = (1 - t_hit) * disp[collided]             # Leftover velocity
-            disp[collided] = rem_disp - 2 * np.sum(rem_disp * n, axis=1)[:, None] * n # Reflect!
-
-        pos += disp # Apply any remaining post-bounce velocity
-        return pos
-        
+        raise NotImplementedError
 
     
     def compute_relative_grad(self, f):
         # better 
         return np.column_stack([self.Dx @ f, self.Dy @ f])
     
-    # def compute_relative_grad(self, f):  # f is logpsi so no need to log! again
-    #     # compute nabla log phi via (D_l phi / phi)_i in R^node along l in {x,y}
-    #     ratx, raty = np.zeros((self.N)), np.zeros((self.N)) #for dim l in {x,y} in R^2
-    #     # (D_l)_ij * exp(f_j - f_i) = (D_l)_ij * phi_j / phi_i
-    #     xs = self.Dx.data * np.exp(f[self.Dx.col] - f[self.Dx.row])
-    #     ys = self.Dy.data * np.exp(f[self.Dy.col] - f[self.Dy.row])
-    #     # sum_j (D_l)_ij * exp(f_j - f_i) for each i, and dim l in {x,y}
-    #     np.add.at(ratx, self.Dx.row, xs) 
-    #     np.add.at(raty, self.Dy.row, ys)
-    #     return np.column_stack([ratx, raty]) # [N, 2]
 
 def _get_quad(spec, ns=32, seed=555):
     if spec == 'axial4': 

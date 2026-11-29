@@ -1,0 +1,20 @@
+\contentsline {section}{\numberline {1}Introduction}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Objectives, Scopes, and Summary}{2}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Acknowledgement}{3}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Literature Review}{3}{subsection.1.3}%
+\contentsline {section}{\numberline {2}Preliminary Materials}{4}{section.2}%
+\contentsline {paragraph}{Settings}{4}{paragraph*.1}%
+\contentsline {subsection}{\numberline {2.1}Classical EOT and SB problems}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Sinkhorn Scaling}{7}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Mean-Field type Problems}{8}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Selected Topics in PDEs Theory}{10}{subsection.2.4}%
+\contentsline {paragraph}{Nonlinear PDEs and Fixed-Point arguement}{10}{paragraph*.2}%
+\contentsline {paragraph}{SL scheme and Finite Element discretization}{10}{paragraph*.3}%
+\contentsline {section}{\numberline {3}Entropic Mean-Field Transport}{12}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Problem Formulation}{12}{subsection.3.1}%
+\contentsline {paragraph}{Assumptions}{12}{paragraph*.4}%
+\contentsline {subsection}{\numberline {3.2}Numerical methods: Pichard-Sinkhorn}{15}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Semi-Lagrangian Discretization for entropic problem}{16}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Numerical Experiments}{17}{section.4}%
+\contentsline {paragraph}{Sampling Method}{25}{paragraph*.13}%
+\contentsline {section}{\numberline {5}Conclusion and Future Works}{25}{section.5}%

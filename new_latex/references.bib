@@ -1,89 +1,326 @@
 
 
+% ==============================================================================
+% 1. Planning Mean Field Games & Variational / Entropic Formulations
+% ==============================================================================
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Historical / Survey %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-@article{Chen2016EntropicHilbert,
-	author = {Chen et al.},
-	journal = {SIAM Journal on Applied Mathematics},
-	year = {2016},
-	pages = {2375--2396},
-	title = {Entropic and displacement interpolation: a computational approach using the {Hilbert} metric},
-	volume = {76},
-}
-@article{Chen2021SinkhornReview,
-	author = {Chen et al.},
-	journal = {SIAM Review},
-	year = {2021},
-	title = {Stochastic {Control} {Liaisons}: Richard {Sinkhorn} {Meets} {Gaspard} {Monge} on a {Schr}{\" o}dinger {Bridge}},
-}
-@article{Leonard2014Survey,
-	author = {L{\' e}onard, Christian},
-	journal = {Discrete and Continuous Dynamical Systems -- Series A},
-	year = {2014},
-	title = {A survey of the {Schr}{\" o}dinger problem and some of its connections with optimal transport},
-}
-@article{leonard2012from,
-	author = {L{\' e}onard, Christian},
-	journal = {Journal of Functional Analysis},
-	number = {4},
-	year = {2012},
-	pages = {1879--1920},
-	publisher = {Elsevier},
-	title = {From the {Schr}{\" o}dinger problem to the {Monge}--{Kantorovich} problem},
-	volume = {262},
+@article{Achdou2012_MFGPlanningNumerics,
+  author  = {Achdou, Yves},
+  title   = {Mean {Field} {Games}: Numerical {Methods} for the {Planning} {Problem}},
+  journal = {SIAM Journal on Control and Optimization},
+  year    = {2012},
+  volume  = {50},
+  pages   = {77--109}
 }
 
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% MAIN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-@article{Eldesoukey2026MeanFieldSinkhorn,
-	author = {Eldesoukey  et al.},
-	journal = {IEEE Control Systems Letters},
-	year = {2026},
-	title = {A {Generalized} {Sinkhorn} {Algorithm} for {Mean}-{Field} {Schr}{\" o}dinger {Bridge}},
+@article{Orrieri2019_VariationalMFGPlanning,
+  author  = {Orrieri, Carlo},
+  title   = {A {Variational} {Approach} to the {Mean} {Field} {Planning} {Problem}},
+  journal = {Journal of Functional Analysis},
+  year    = {2019},
+  volume  = {277},
+  pages   = {1868--1912}
 }
 
+@article{Benamou2019_EntropyVariationalMFG,
+  author  = {Benamou, Jean-David},
+  title   = {An {Entropy} {Minimization} {Approach} to {Second}-{Order} {Variational} {Mean}-{Field} {Games}},
+  journal = {Mathematical Models and Methods in Applied Sciences},
+  year    = {2019},
+  volume  = {29},
+  pages   = {1553--1583}
+}
 
+@article{Ren2023_EntropicPathDependentMFG,
+  author  = {Ren, Zhenjie},
+  title   = {Entropic {Optimal} {Planning} for {Path}-{Dependent} {Mean} {Field} {Games}},
+  journal = {SIAM Journal on Control and Optimization},
+  year    = {2023},
+  volume  = {61},
+  pages   = {1415--1437}
+}
 
+@article{DePascale2023_MultiPopVariationalMFG,
+  author  = {De Pascale, Luigi},
+  title   = {Variational {Multi}-{Population} {Mean} {Field} {Games}: Existence, {Uniqueness} and {Regularity}},
+  journal = {Communications in Partial Differential Equations},
+  year    = {2023},
+  volume  = {48},
+  pages   = {1081--1112}
+}
 
+@misc{DePascale2024_VariationalMultiPopulationMFG,
+  author       = {De Pascale, Luigi},
+  title        = {A {Variational} {Formulation} of a {Multi}-{Population} {Mean} {Field} {Games} with {Non}-{Local} {Interactions}},
+  howpublished = {arXiv preprint arXiv:2405.12132},
+  year         = {2024}
+}
 
+% ==============================================================================
+% 2. Entropic Optimal Transport, Schr\"odinger Bridges & Sinkhorn Scaling
+% ==============================================================================
 
+@article{Benamou2000_ComputationalFluidMongeKantorovich,
+  author  = {Benamou, Jean-David},
+  title   = {A {Computational} {Fluid} {Mechanics} {Solution} to the {Monge}-{Kantorovich} {Mass} {Transfer} {Problem}},
+  journal = {Numerische Mathematik},
+  year    = {2000},
+  volume  = {84},
+  pages   = {375--393}
+}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Theoretical %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+@article{Leonard2012_SchrodingerMongeKantorovich,
+  author  = {L{\'e}onard, Christian},
+  title   = {From the {Schr\"odinger} {Problem} to the {Monge}--{Kantorovich} {Problem}},
+  journal = {Journal of Functional Analysis},
+  year    = {2012},
+  volume  = {262},
+  pages   = {1879--1920}
+}
 
+@article{Leonard2014_SurveySchrodingerOT,
+  author  = {L{\'e}onard, Christian},
+  title   = {A {Survey} of the {Schr\"odinger} {Problem} and {Some} of {Its} {Connections} with {Optimal} {Transport}},
+  journal = {Discrete and Continuous Dynamical Systems -- Series A},
+  year    = {2014},
+  volume  = {34},
+  pages   = {1533--1574}
+}
 
+@article{Chen2016_EntropicHilbertMetric,
+  author  = {Chen, Yongxin},
+  title   = {Entropic and {Displacement} {Interpolation}: A {Computational} {Approach} {Using} the {Hilbert} {Metric}},
+  journal = {SIAM Journal on Applied Mathematics},
+  year    = {2016},
+  volume  = {76},
+  pages   = {2375--2396}
+}
 
+@article{Gentil2017_AnalogyOptimalTransportMinimalEntropy,
+  author  = {Gentil, Ivan},
+  title   = {About the {Analogy} {Between} {Optimal} {Transport} and {Minimal} {Entropy}},
+  journal = {Annales de la Facult{\'e} des Sciences de Toulouse: Math{\'e}matiques},
+  year    = {2017},
+  volume  = {26},
+  pages   = {569--600}
+}
 
+@article{Chen2021_SinkhornMongeSchrodingerBridge,
+  author  = {Chen, Yongxin},
+  title   = {Stochastic {Control} {Liaisons}: Richard {Sinkhorn} {Meets} {Gaspard} {Monge} on a {Schr\"odinger} {Bridge}},
+  journal = {SIAM Review},
+  year    = {2021},
+  volume  = {63},
+  pages   = {249--313}
+}
 
+@misc{Nutz2021_IntroEntropicOptimalTransport,
+  author       = {Nutz, Marcel},
+  title        = {Introduction to {Entropic} {Optimal} {Transport}},
+  howpublished = {Lecture Notes, Columbia University},
+  year         = {2021}
+}
 
+@article{Ringh2022_GraphSinkhornTensor,
+  author  = {Ringh, Axel},
+  title   = {Sinkhorn {Scaling} for {Graph}-{Structured} {Optimal} {Transport} and {Tensor} {Optimization}},
+  journal = {SIAM Journal on Scientific Computing},
+  year    = {2022},
+  volume  = {44},
+  pages   = {A2029--A2055}
+}
 
+% ==============================================================================
+% 3. Mean-Field Schr\"odinger Bridges & Interacting Density Steering
+% ==============================================================================
 
+@article{Chen2018_SteeringAgentsMFG,
+  author  = {Chen, Yongxin},
+  title   = {Steering {Distributions} of {Agents} in {Mean}-{Field} {Games}},
+  journal = {Journal of Optimization Theory and Applications},
+  year    = {2018},
+  volume  = {179},
+  pages   = {297--321}
+}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Computational %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+@article{Backhoff2020_MeanFieldSBTheory,
+  author  = {Backhoff, Julio},
+  title   = {Mean {Field} {Schr\"odinger} {Problem}: Ergodicity, {Dynamic} {Formulation} and {Applications} to {Mean} {Field} {Games}},
+  journal = {Annals of Applied Probability},
+  year    = {2020},
+  volume  = {30},
+  pages   = {1321--1367}
+}
 
+@inproceedings{Rapakoulias2023_DiscreteCovarianceSDP,
+  author    = {Rapakoulias, George},
+  title     = {Discrete-{Time} {Optimal} {Covariance} {Steering} via {Semidefinite} {Programming}},
+  booktitle = {2023 62nd {IEEE} {Conference} on {Decision} and {Control} ({CDC})},
+  year      = {2023},
+  pages     = {1802--1807}
+}
 
+@article{Chen2024_DensityControlInteracting,
+  author  = {Chen, Yongxin},
+  title   = {Density {Control} of {Interacting} {Agent} {Systems}},
+  journal = {IEEE Transactions on Automatic Control},
+  year    = {2024},
+  volume  = {69},
+  pages   = {246--260}
+}
 
+@article{Hernandez2024_PropagationChaosMFSB,
+  author  = {Hern{\'a}ndez, Camilo},
+  title   = {Propagation of {Chaos} for the {Mean}-{Field} {Schr\"odinger} {Problem}},
+  journal = {Stochastic Processes and their Applications},
+  year    = {2024},
+  volume  = {170},
+  pages   = {104296}
+}
 
+@article{Rapakoulias2025_MeanFieldSBGMM,
+  author  = {Rapakoulias, George},
+  title   = {Steering {Large} {Agent} {Populations} {Using} {Mean}-{Field} {Schr\"odinger} {Bridges} with {Gaussian} {Mixture} {Models}},
+  journal = {IEEE Control Systems Letters},
+  year    = {2025},
+  volume  = {9},
+  pages   = {1760--1765}
+}
 
+@article{Eldesoukey2026_GeneralizedSinkhornMFSB,
+  author  = {Eldesoukey, Asmaa},
+  title   = {A {Generalized} {Sinkhorn} {Algorithm} for {Mean}-{Field} {Schr\"odinger} {Bridge}},
+  journal = {IEEE Control Systems Letters},
+  year    = {2026},
+  volume  = {10},
+  pages   = {1087--1092}
+}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Textbooks %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+@misc{Eldesoukey2026_SecondOrderPartialMFSB,
+  author       = {Eldesoukey, Asmaa},
+  title        = {Second-{Order} {Mean}-{Field} {Schr\"odinger} {Bridges} with {Partial} {State} {Information}},
+  howpublished = {arXiv preprint arXiv:2610.02537},
+  year         = {2026}
+}
 
+@misc{Eldesoukey2026_KineticSwarmingSB,
+  author       = {Eldesoukey, Asmaa},
+  title        = {Schr\"odinger {Bridges} over {Kinetic} {Swarming} {Models}},
+  howpublished = {arXiv preprint arXiv:2608.25281},
+  year         = {2026}
+}
 
+@misc{Hernandez2026_OptimalTransportMcKeanVlasov,
+  author       = {Hern{\'a}ndez, Camilo},
+  title        = {Optimal {Transportation} under {McKean}-{Vlasov} {Dynamics}},
+  howpublished = {arXiv preprint arXiv:2610.17626},
+  year         = {2026}
+}
 
+% ==============================================================================
+% 4. Bounded Domains, Reflected Diffusions & PDE-Constrained Optimization
+% ==============================================================================
 
+@inproceedings{Caluya2021_ReflectedSBPathConstraints,
+  author    = {Caluya, Kenneth F.},
+  title     = {Reflected {Schr\"odinger} {Bridge}: Density {Control} with {Path} {Constraints}},
+  booktitle = {2021 {American} {Control} {Conference} ({ACC})},
+  year      = {2021},
+  pages     = {1137--1142}
+}
 
+@article{Calzola2023_SLObliqueBoundary,
+  author  = {Calzola, Elisa},
+  title   = {A {Semi}-{Lagrangian} {Scheme} for {Hamilton}-{Jacobi}-{Bellman} {Equations} with {Oblique} {Derivative} {Boundary} {Conditions}},
+  journal = {Applied Numerical Mathematics},
+  year    = {2023},
+  volume  = {184},
+  pages   = {444--461}
+}
 
+@inproceedings{Deng2024_ReflectedSBGenerative,
+  author    = {Deng, Wei},
+  title     = {Reflected {Schr\"odinger} {Bridge} for {Constrained} {Generative} {Modeling}},
+  booktitle = {Proceedings of the {Fortieth} {Conference} on {Uncertainty} in {Artificial} {Intelligence} ({UAI})},
+  year      = {2024},
+  volume    = {244},
+  pages     = {1055--1082}
+}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% MFG %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+@misc{Liu2024_ReflectedSB_PDEOptimization,
+  author       = {Liu, Wenxin},
+  title        = {A {PDE}-{Constrained} {Optimization} {Approach} to {Optimal} {Trajectory} {Planning} under {Uncertainty} via {Reflected} {Schr\"odinger} {Bridges}},
+  howpublished = {arXiv preprint arXiv:2408.08111},
+  year         = {2024}
+}
 
+% ==============================================================================
+% 5. Large Deviations of Interacting Particle Systems & McKean-Vlasov Equations
+% ==============================================================================
 
-@article{calzola2023_SL_hjb_reflect,
-    author  = {Calzola, Elisa and Carlini, Elisabetta and Dupuis, Xavier and Silva, Francisco J.},
-    title   = {A semi-Lagrangian scheme for Hamilton--Jacobi--Bellman equations with oblique derivatives boundary conditions},
-    journal = {Numerische Mathematik},
-    year    = {2023},
-    volume  = {153},
-    number  = {1},
-    pages   = {49--84},
-    doi     = {10.1007/s00211-022-01336-6}
+@article{Fischer2014_LargeDevRateEmpiricalMeasures,
+  author  = {Fischer, Markus},
+  title   = {On the {Form} of the {Large} {Deviation} {Rate} {Function} for the {Empirical} {Measures} of {Weakly} {Interacting} {Systems}},
+  journal = {Bernoulli},
+  year    = {2014},
+  volume  = {20},
+  pages   = {1765--1801}
+}
+
+@article{Adams2022_LargeDevExitReflectedMcKeanVlasov,
+  author  = {Adams, Daniel},
+  title   = {Large {Deviations} and {Exit}-{Times} for {Reflected} {McKean}-{Vlasov} {Equations} with {Self}-{Stabilising} {Terms} and {Superlinear} {Drifts}},
+  journal = {Stochastic Processes and their Applications},
+  year    = {2022},
+  volume  = {146},
+  pages   = {264--310}
+}
+
+@article{Chen2024_LargeDevReflectedParticles,
+  author  = {Chen, Ping},
+  title   = {Large {Deviations} of {Reflected} {Weakly} {Interacting} {Particle} {Systems}},
+  journal = {Bernoulli},
+  year    = {2024},
+  volume  = {30},
+  pages   = {2052--2073}
+}
+
+% ==============================================================================
+% 6. General Mean Field Game Solvers, Quadratic Hamiltonians & Fictitious Play
+% ==============================================================================
+
+@article{Gueant2012_MFGQuadraticHamiltonian,
+  author  = {Gu{\'e}ant, Olivier},
+  title   = {Mean {Field} {Games} {Equations} with {Quadratic} {Hamiltonian}: A {Specific} {Approach}},
+  journal = {Mathematical Models and Methods in Applied Sciences},
+  year    = {2012},
+  volume  = {22},
+  pages   = {1250022}
+}
+
+@article{Carlini2015_SLDegenerateMFG,
+  author  = {Carlini, Elisabetta},
+  title   = {A {Semi}-{Lagrangian} {Scheme} for a {Degenerate} {Second} {Order} {Mean} {Field} {Game} {System}},
+  journal = {Discrete and Continuous Dynamical Systems},
+  year    = {2015},
+  volume  = {35},
+  pages   = {4269--4292}
+}
+
+@article{Cardaliaguet2017_FictitiousPlayMFG,
+  author  = {Cardaliaguet, Pierre},
+  title   = {Learning in {Mean} {Field} {Games}: The {Fictitious} {Play}},
+  journal = {ESAIM: Control, Optimisation and Calculus of Variations},
+  year    = {2017},
+  volume  = {23},
+  pages   = {569--591}
+}
+
+@article{Inoue2022_FictitiousPlayLinearMFG,
+  author  = {Inoue, Daisuke},
+  title   = {Fictitious-{Play} {Finite}-{Difference} {Method} for {Linearly} {Solvable} {Mean} {Field} {Games}},
+  journal = {IEEE Control Systems Letters},
+  year    = {2022},
+  volume  = {6},
+  pages   = {2647--2652}
 }
