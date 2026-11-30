@@ -1,0 +1,48 @@
+This is BibTeX, Version 0.99d (TeX Live 2025)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main copy.aux
+The style file: plain.bst
+Database file #1: references.bib
+Warning--I didn't find a database entry for "Leonard2014Survey"
+You've used 28 entries,
+            2118 wiz_defined-function locations,
+            684 strings with 10186 characters,
+and the built_in function-call counts, 8391 in all, are:
+= -- 894
+> -- 196
+< -- 4
++ -- 93
+- -- 56
+* -- 489
+:= -- 1348
+add.period$ -- 84
+call.type$ -- 28
+change.case$ -- 112
+chr.to.int$ -- 0
+cite$ -- 28
+duplicate$ -- 326
+empty$ -- 781
+format.name$ -- 56
+if$ -- 1788
+int.to.chr$ -- 0
+int.to.str$ -- 28
+missing$ -- 22
+newline$ -- 143
+num.names$ -- 56
+pop$ -- 106
+preamble$ -- 1
+purify$ -- 84
+quote$ -- 0
+skip$ -- 244
+stack$ -- 0
+substring$ -- 806
+swap$ -- 65
+text.length$ -- 4
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 112
+warning$ -- 0
+while$ -- 102
+width$ -- 30
+write$ -- 305
+(There was 1 warning)

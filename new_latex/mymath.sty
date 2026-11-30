@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{mymath}[2026 Mathematical Template]
+\ProvidesPackage{mymath}[2026/11/30 Mathematical Template]
 
 \RequirePackage{
     amsmath,amssymb,amsfonts,amsthm,
@@ -49,7 +49,6 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\newtheorem{col}[theorem]{Corollary}
 \newtheorem{claim}[theorem]{Claim}
 
 \theoremstyle{definition}
@@ -215,29 +214,23 @@
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\C}{\mathbb{C}}
 
-\newcommand{\one}{\mathbf 1}
+\newcommand{\one}{\mathbf{1}}
 \newcommand{\mass}{M_{\mathrm{lump}}}
 
 \newcommand{\init}{\mu_{\mathrm{init}}}
 \newcommand{\targ}{\mu_{\mathrm{targ}}}
-
 
 % \setlength{\parindent}{0pt}
 % \setlength{\parskip}{1pt}
 % \setlist{nosep}
 % \setlength{\algomargin}{1em}
 
-\AddToHook{env/math/begin}{\everymath{\textstyle}}
-\let\mymath@origfrac\frac
-\AddToHook{env/math/begin}{\renewcommand{\frac}[2]{{\textstyle\mymath@origfrac{#1}{#2}}}}
 \everymath{\textstyle}
-\everydisplay{\textstyle}
-\renewcommand{\frac}[2]{{\textstyle\mymath@origfrac{#1}{#2}}}
 
 \textwidth 147.5mm
 \textheight 234.5mm
-\oddsidemargin 12mm
-\evensidemargin 12mm
+\oddsidemargin 5mm
+\evensidemargin 5mm
 \topmargin 0mm
 \newlength{\refbaselineskip}
 \setlength{\refbaselineskip}{\baselineskip}

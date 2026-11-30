@@ -1,0 +1,143 @@
+\begin{thebibliography}{10}
+
+\bibitem{Achdou2012_MFGPlanningNumerics}
+Yves Achdou.
+\newblock Mean {Field} {Games}: Numerical {Methods} for the {Planning} {Problem}.
+\newblock {\em SIAM Journal on Control and Optimization}, 50:77--109, 2012.
+
+\bibitem{Adams2022_LargeDevExitReflectedMcKeanVlasov}
+Daniel Adams.
+\newblock Large {Deviations} and {Exit}-{Times} for {Reflected} {McKean}-{Vlasov} {Equations} with {Self}-{Stabilising} {Terms} and {Superlinear} {Drifts}.
+\newblock {\em Stochastic Processes and their Applications}, 146:264--310, 2022.
+
+\bibitem{Backhoff2020_MeanFieldSBTheory}
+Julio Backhoff.
+\newblock Mean {Field} {Schr\"odinger} {Problem}: Ergodicity, {Dynamic} {Formulation} and {Applications} to {Mean} {Field} {Games}.
+\newblock {\em Annals of Applied Probability}, 30:1321--1367, 2020.
+
+\bibitem{Benamou2000_ComputationalFluidMongeKantorovich}
+Jean-David Benamou.
+\newblock A {Computational} {Fluid} {Mechanics} {Solution} to the {Monge}-{Kantorovich} {Mass} {Transfer} {Problem}.
+\newblock {\em Numerische Mathematik}, 84:375--393, 2000.
+
+\bibitem{Benamou2019_EntropyVariationalMFG}
+Jean-David Benamou.
+\newblock An {Entropy} {Minimization} {Approach} to {Second}-{Order} {Variational} {Mean}-{Field} {Games}.
+\newblock {\em Mathematical Models and Methods in Applied Sciences}, 29:1553--1583, 2019.
+
+\bibitem{Caluya2021_ReflectedSBPathConstraints}
+Kenneth~F. Caluya.
+\newblock Reflected {Schr\"odinger} {Bridge}: Density {Control} with {Path} {Constraints}.
+\newblock In {\em 2021 {American} {Control} {Conference} ({ACC})}, pages 1137--1142, 2021.
+
+\bibitem{Calzola2023_SLObliqueBoundary}
+Elisa Calzola.
+\newblock A {Semi}-{Lagrangian} {Scheme} for {Hamilton}-{Jacobi}-{Bellman} {Equations} with {Oblique} {Derivative} {Boundary} {Conditions}.
+\newblock {\em Applied Numerical Mathematics}, 184:444--461, 2023.
+
+\bibitem{Carlini2015_SLDegenerateMFG}
+Elisabetta Carlini.
+\newblock A {Semi}-{Lagrangian} {Scheme} for a {Degenerate} {Second} {Order} {Mean} {Field} {Game} {System}.
+\newblock {\em Discrete and Continuous Dynamical Systems}, 35:4269--4292, 2015.
+
+\bibitem{Chen2024_LargeDevReflectedParticles}
+Ping Chen.
+\newblock Large {Deviations} of {Reflected} {Weakly} {Interacting} {Particle} {Systems}.
+\newblock {\em Bernoulli}, 30:2052--2073, 2024.
+
+\bibitem{Chen2016_EntropicHilbertMetric}
+Yongxin Chen.
+\newblock Entropic and {Displacement} {Interpolation}: A {Computational} {Approach} {Using} the {Hilbert} {Metric}.
+\newblock {\em SIAM Journal on Applied Mathematics}, 76:2375--2396, 2016.
+
+\bibitem{Chen2021_SinkhornMongeSchrodingerBridge}
+Yongxin Chen.
+\newblock Stochastic {Control} {Liaisons}: Richard {Sinkhorn} {Meets} {Gaspard} {Monge} on a {Schr\"odinger} {Bridge}.
+\newblock {\em SIAM Review}, 63:249--313, 2021.
+
+\bibitem{Chen2024_DensityControlInteracting}
+Yongxin Chen.
+\newblock Density {Control} of {Interacting} {Agent} {Systems}.
+\newblock {\em IEEE Transactions on Automatic Control}, 69:246--260, 2024.
+
+\bibitem{DePascale2024_VariationalMultiPopulationMFG}
+Luigi De~Pascale.
+\newblock A {Variational} {Formulation} of a {Multi}-{Population} {Mean} {Field} {Games} with {Non}-{Local} {Interactions}.
+\newblock arXiv preprint arXiv:2405.12132, 2024.
+
+\bibitem{Deng2024_ReflectedSBGenerative}
+Wei Deng.
+\newblock Reflected {Schr\"odinger} {Bridge} for {Constrained} {Generative} {Modeling}.
+\newblock In {\em Proceedings of the {Fortieth} {Conference} on {Uncertainty} in {Artificial} {Intelligence} ({UAI})}, volume 244, pages 1055--1082, 2024.
+
+\bibitem{Eldesoukey2026_GeneralizedSinkhornMFSB}
+Asmaa Eldesoukey.
+\newblock A {Generalized} {Sinkhorn} {Algorithm} for {Mean}-{Field} {Schr\"odinger} {Bridge}.
+\newblock {\em IEEE Control Systems Letters}, 10:1087--1092, 2026.
+
+\bibitem{Eldesoukey2026_KineticSwarmingSB}
+Asmaa Eldesoukey.
+\newblock Schr\"odinger {Bridges} over {Kinetic} {Swarming} {Models}.
+\newblock arXiv preprint arXiv:2608.25281, 2026.
+
+\bibitem{Eldesoukey2026_SecondOrderPartialMFSB}
+Asmaa Eldesoukey.
+\newblock Second-{Order} {Mean}-{Field} {Schr\"odinger} {Bridges} with {Partial} {State} {Information}.
+\newblock arXiv preprint arXiv:2610.02537, 2026.
+
+\bibitem{Fischer2014_LargeDevRateEmpiricalMeasures}
+Markus Fischer.
+\newblock On the {Form} of the {Large} {Deviation} {Rate} {Function} for the {Empirical} {Measures} of {Weakly} {Interacting} {Systems}.
+\newblock {\em Bernoulli}, 20:1765--1801, 2014.
+
+\bibitem{Gentil2017_AnalogyOptimalTransportMinimalEntropy}
+Ivan Gentil.
+\newblock About the {Analogy} {Between} {Optimal} {Transport} and {Minimal} {Entropy}.
+\newblock {\em Annales de la Facult{\'e} des Sciences de Toulouse: Math{\'e}matiques}, 26:569--600, 2017.
+
+\bibitem{Hernandez2024_PropagationChaosMFSB}
+Camilo Hern{\'a}ndez.
+\newblock Propagation of {Chaos} for the {Mean}-{Field} {Schr\"odinger} {Problem}.
+\newblock {\em Stochastic Processes and their Applications}, 170:104296, 2024.
+
+\bibitem{Hernandez2026_OptimalTransportMcKeanVlasov}
+Camilo Hern{\'a}ndez.
+\newblock Optimal {Transportation} under {McKean}-{Vlasov} {Dynamics}.
+\newblock arXiv preprint arXiv:2610.17626, 2026.
+
+\bibitem{Leonard2014_SurveySchrodingerOT}
+Christian L{\'e}onard.
+\newblock A {Survey} of the {Schr\"odinger} {Problem} and {Some} of {Its} {Connections} with {Optimal} {Transport}.
+\newblock {\em Discrete and Continuous Dynamical Systems -- Series A}, 34:1533--1574, 2014.
+
+\bibitem{Liu2024_ReflectedSB_PDEOptimization}
+Wenxin Liu.
+\newblock A {PDE}-{Constrained} {Optimization} {Approach} to {Optimal} {Trajectory} {Planning} under {Uncertainty} via {Reflected} {Schr\"odinger} {Bridges}.
+\newblock arXiv preprint arXiv:2408.08111, 2024.
+
+\bibitem{Nutz2021_IntroEntropicOptimalTransport}
+Marcel Nutz.
+\newblock Introduction to {Entropic} {Optimal} {Transport}.
+\newblock Lecture Notes, Columbia University, 2021.
+
+\bibitem{Orrieri2019_VariationalMFGPlanning}
+Carlo Orrieri.
+\newblock A {Variational} {Approach} to the {Mean} {Field} {Planning} {Problem}.
+\newblock {\em Journal of Functional Analysis}, 277:1868--1912, 2019.
+
+\bibitem{Rapakoulias2023_DiscreteCovarianceSDP}
+George Rapakoulias.
+\newblock Discrete-{Time} {Optimal} {Covariance} {Steering} via {Semidefinite} {Programming}.
+\newblock In {\em 2023 62nd {IEEE} {Conference} on {Decision} and {Control} ({CDC})}, pages 1802--1807, 2023.
+
+\bibitem{Rapakoulias2025_MeanFieldSBGMM}
+George Rapakoulias.
+\newblock Steering {Large} {Agent} {Populations} {Using} {Mean}-{Field} {Schr\"odinger} {Bridges} with {Gaussian} {Mixture} {Models}.
+\newblock {\em IEEE Control Systems Letters}, 9:1760--1765, 2025.
+
+\bibitem{Ringh2022_GraphSinkhornTensor}
+Axel Ringh.
+\newblock Sinkhorn {Scaling} for {Graph}-{Structured} {Optimal} {Transport} and {Tensor} {Optimization}.
+\newblock {\em SIAM Journal on Scientific Computing}, 44:A2029--A2055, 2022.
+
+\end{thebibliography}
