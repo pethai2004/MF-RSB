@@ -1,6 +1,6 @@
 Numerical solver for dynamic **Mean-Field Reflected Schrödinger Bridges (MF-RSB)** with running density penalization and normal Skorokhod boundary reflection on non-convex domains $U \subset \mathbb{R}^2$.
 
-![2D MF-RSB Simulation](assets/mfrsb_2d_i.gif)
+![2D MF-RSB Simulation](assets/mfrsb_2d.gif)
 *(Replace `assets/mfrsb_2d_i.gif` with your generated animation via `python simulate.py --model i --gif`)*
 
 ## Mathematical Formulation
