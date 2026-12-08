@@ -13,18 +13,22 @@ class Config:
     Nt: int = 40 # num temporal grid
     h_min : float = .028
     h_max : float = .04
-    kappa: float = .05 # sigma = sqrt(2 * kappa)
+    kappa: float = .12 # sigma = sqrt(2 * kappa)
     gamma: float = .02 # interaction stength
     sigma: float = .35 # not diffusion coef, is for Gaussian interaction
-    N_iter: int = 30 
+    N_iter: int = 60
+    #
+    N_inner_iter: int = 1 
+    #
     tol: float = 1e-5
     theta: float = .65 # damping 
     splitting: str = "strang" # or lie, yoshida ? 
-    mc_samples : int = 15
-    stencil : str = '5p' # [3p, 5p, 9p, or mc] # [TODO: implement this]
+    mc_samples : int = 32
+    stencil : str = '9p' # [3p, 5p, 9p, or mc]
     seed: int = 555
 
-def solve_entrop(mesh: Mesh, E: Ekern, SL : StencilOps, c: Config, 
+
+def solve_entrop(mesh: Mesh, E, cost_rho, SL : StencilOps, c: Config, 
                 marginals_func: Callable, logger: Experiment): 
     '''Main Solver'''
     np.random.seed(c.seed)

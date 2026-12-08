@@ -5,11 +5,6 @@ Yves Achdou.
 \newblock Mean {Field} {Games}: Numerical {Methods} for the {Planning} {Problem}.
 \newblock {\em SIAM Journal on Control and Optimization}, 50:77--109, 2012.
 
-\bibitem{Adams2022_LargeDevExitReflectedMcKeanVlasov}
-Daniel Adams.
-\newblock Large {Deviations} and {Exit}-{Times} for {Reflected} {McKean}-{Vlasov} {Equations} with {Self}-{Stabilising} {Terms} and {Superlinear} {Drifts}.
-\newblock {\em Stochastic Processes and their Applications}, 146:264--310, 2022.
-
 \bibitem{Backhoff2020_MeanFieldSBTheory}
 Julio Backhoff.
 \newblock Mean {Field} {Schr\"odinger} {Problem}: Ergodicity, {Dynamic} {Formulation} and {Applications} to {Mean} {Field} {Games}.
@@ -25,10 +20,20 @@ Jean-David Benamou.
 \newblock An {Entropy} {Minimization} {Approach} to {Second}-{Order} {Variational} {Mean}-{Field} {Games}.
 \newblock {\em Mathematical Models and Methods in Applied Sciences}, 29:1553--1583, 2019.
 
+\bibitem{Benamou2015_IterativeBregman}
+Jean-David Benamou, Guillaume Carlier, Marco Cuturi, Luca Nenna, and Gabriel Peyr{\'e}.
+\newblock Iterative {B}regman projections for regularized transportation problems.
+\newblock {\em SIAM Journal on Scientific Computing}, 37(2):A1111--A1138, 2015.
+
 \bibitem{Caluya2021_ReflectedSBPathConstraints}
 Kenneth~F. Caluya.
 \newblock Reflected {Schr\"odinger} {Bridge}: Density {Control} with {Path} {Constraints}.
 \newblock In {\em 2021 {American} {Control} {Conference} ({ACC})}, pages 1137--1142, 2021.
+
+\bibitem{Caluya2021_WassersteinProximalNonlinearDrift}
+Kenneth~F. Caluya and Abhishek Halder.
+\newblock Wasserstein proximal algorithms for the {S}chr{\"o}dinger bridge problem: Density control with nonlinear drift.
+\newblock {\em IEEE Transactions on Automatic Control}, 67(3):1163--1178, 2021.
 
 \bibitem{Calzola2023_SLObliqueBoundary}
 Elisa Calzola.
@@ -39,6 +44,11 @@ Elisa Calzola.
 Elisabetta Carlini.
 \newblock A {Semi}-{Lagrangian} {Scheme} for a {Degenerate} {Second} {Order} {Mean} {Field} {Game} {System}.
 \newblock {\em Discrete and Continuous Dynamical Systems}, 35:4269--4292, 2015.
+
+\bibitem{Chaintron2022PropagationOfChaosII}
+Louis-Pierre Chaintron and Antoine Diez.
+\newblock Propagation of chaos: a review of models, methods and applications. {II}. {A}pplications.
+\newblock {\em Kinetic and Related Models}, 15(6):1017--1173, 2022.
 
 \bibitem{Chen2024_LargeDevReflectedParticles}
 Ping Chen.
@@ -60,6 +70,16 @@ Yongxin Chen.
 \newblock Density {Control} of {Interacting} {Agent} {Systems}.
 \newblock {\em IEEE Transactions on Automatic Control}, 69:246--260, 2024.
 
+\bibitem{Chizat2018_ScalingUnbalancedOT}
+L{\'e}na{\"i}c Chizat, Gabriel Peyr{\'e}, Bernhard Schmitzer, and Fran{\c{c}}ois-Xavier Vialard.
+\newblock Scaling algorithms for unbalanced optimal transport problems.
+\newblock {\em Mathematics of Computation}, 87(314):2563--2609, 2018.
+
+\bibitem{Cuturi2013Sinkhorn}
+Marco Cuturi.
+\newblock Sinkhorn distances: Lightspeed computation of optimal transportation distances.
+\newblock {\em Advances in Neural Information Processing Systems 26}, pages 2292--2300, 2013.
+
 \bibitem{DePascale2024_VariationalMultiPopulationMFG}
 Luigi De~Pascale.
 \newblock A {Variational} {Formulation} of a {Multi}-{Population} {Mean} {Field} {Games} with {Non}-{Local} {Interactions}.
@@ -69,6 +89,11 @@ Luigi De~Pascale.
 Wei Deng.
 \newblock Reflected {Schr\"odinger} {Bridge} for {Constrained} {Generative} {Modeling}.
 \newblock In {\em Proceedings of the {Fortieth} {Conference} on {Uncertainty} in {Artificial} {Intelligence} ({UAI})}, volume 244, pages 1055--1082, 2024.
+
+\bibitem{DiMarino2020_OptimalTransportSinkhornConvergence}
+Simone Di~Marino and Augusto Gerolin.
+\newblock An optimal transport approach for the {S}chr{\"o}dinger bridge problem and convergence of {S}inkhorn algorithm.
+\newblock {\em Journal of Scientific Computing}, 85:27, 2020.
 
 \bibitem{Eldesoukey2026_GeneralizedSinkhornMFSB}
 Asmaa Eldesoukey.
@@ -90,20 +115,30 @@ Markus Fischer.
 \newblock On the {Form} of the {Large} {Deviation} {Rate} {Function} for the {Empirical} {Measures} of {Weakly} {Interacting} {Systems}.
 \newblock {\em Bernoulli}, 20:1765--1801, 2014.
 
+\bibitem{Follmer1988SaintFlour}
+Hans F{\"o}llmer.
+\newblock Random fields and diffusion processes.
+\newblock In {\em {\'E}cole d'{\'E}t{\'e} de Probabilit{\'e}s de Saint-Flour XV--XVII, 1985--87}, volume 1362 of {\em Lecture Notes in Mathematics}, pages 101--203. Springer, Berlin, Heidelberg, 1988.
+
 \bibitem{Gentil2017_AnalogyOptimalTransportMinimalEntropy}
 Ivan Gentil.
 \newblock About the {Analogy} {Between} {Optimal} {Transport} and {Minimal} {Entropy}.
 \newblock {\em Annales de la Facult{\'e} des Sciences de Toulouse: Math{\'e}matiques}, 26:569--600, 2017.
 
-\bibitem{Hernandez2024_PropagationChaosMFSB}
-Camilo Hern{\'a}ndez.
-\newblock Propagation of {Chaos} for the {Mean}-{Field} {Schr\"odinger} {Problem}.
-\newblock {\em Stochastic Processes and their Applications}, 170:104296, 2024.
+\bibitem{Gueant2012_MFGQuadraticHamiltonian}
+Olivier Gu{\'e}ant.
+\newblock Mean {Field} {Games} {Equations} with {Quadratic} {Hamiltonian}: A {Specific} {Approach}.
+\newblock {\em Mathematical Models and Methods in Applied Sciences}, 22:1250022, 2012.
 
 \bibitem{Hernandez2026_OptimalTransportMcKeanVlasov}
 Camilo Hern{\'a}ndez.
 \newblock Optimal {Transportation} under {McKean}-{Vlasov} {Dynamics}.
 \newblock arXiv preprint arXiv:2610.17626, 2026.
+
+\bibitem{Leonard2012_SchrodingerMongeKantorovich}
+Christian L{\'e}onard.
+\newblock From the {Schr\"odinger} {Problem} to the {Monge}--{Kantorovich} {Problem}.
+\newblock {\em Journal of Functional Analysis}, 262:1879--1920, 2012.
 
 \bibitem{Leonard2014_SurveySchrodingerOT}
 Christian L{\'e}onard.
@@ -125,6 +160,11 @@ Carlo Orrieri.
 \newblock A {Variational} {Approach} to the {Mean} {Field} {Planning} {Problem}.
 \newblock {\em Journal of Functional Analysis}, 277:1868--1912, 2019.
 
+\bibitem{Otto2001Geometry}
+Felix Otto.
+\newblock The geometry of dissipative evolution equations: The porous medium equation.
+\newblock {\em Communications in Partial Differential Equations}, 26:101--174, 2001.
+
 \bibitem{Rapakoulias2023_DiscreteCovarianceSDP}
 George Rapakoulias.
 \newblock Discrete-{Time} {Optimal} {Covariance} {Steering} via {Semidefinite} {Programming}.
@@ -135,9 +175,30 @@ George Rapakoulias.
 \newblock Steering {Large} {Agent} {Populations} {Using} {Mean}-{Field} {Schr\"odinger} {Bridges} with {Gaussian} {Mixture} {Models}.
 \newblock {\em IEEE Control Systems Letters}, 9:1760--1765, 2025.
 
+\bibitem{Ren2023_EntropicPathDependentMFG}
+Zhenjie Ren.
+\newblock Entropic {Optimal} {Planning} for {Path}-{Dependent} {Mean} {Field} {Games}.
+\newblock {\em SIAM Journal on Control and Optimization}, 61:1415--1437, 2023.
+
 \bibitem{Ringh2022_GraphSinkhornTensor}
 Axel Ringh.
 \newblock Sinkhorn {Scaling} for {Graph}-{Structured} {Optimal} {Transport} and {Tensor} {Optimization}.
 \newblock {\em SIAM Journal on Scientific Computing}, 44:A2029--A2055, 2022.
+
+\bibitem{Teter2023ContractionLinearSB}
+Alexis M.~H. Teter, Yongxin Chen, and Abhishek Halder.
+\newblock On the contraction coefficient of the {S}chr{\"o}dinger bridge for stochastic linear systems.
+\newblock {\em IEEE Control Systems Letters}, 7:3325--3330, 2023.
+
+\bibitem{Teter2026_HopfColeControlAffineSB}
+Alexis M.~H. Teter and Abhishek Halder.
+\newblock On the {H}opf--{C}ole transform for control-affine {S}chr{\"o}dinger bridge.
+\newblock {\em IEEE Transactions on Automatic Control}, 2026.
+\newblock Also available as arXiv:2503.17640 (2025).
+
+\bibitem{Teter2025_ControlAffineGeneralizedBohm}
+Alexis M.~H. Teter, Abhishek Halder, Michael~D. Schneider, Alexx~S. Perloff, Jane Pratt, Conor~M. Artman, and Maria Demireva.
+\newblock Control-affine {S}chr{\"o}dinger bridge and generalized {B}ohm potential.
+\newblock arXiv preprint arXiv:2508.08511, 2025.
 
 \end{thebibliography}

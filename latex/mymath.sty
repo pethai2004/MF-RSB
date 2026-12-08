@@ -1,0 +1,56 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mymath}[2026/11/30 Mathematical Template]
+
+% --- 1. Packages ---
+\RequirePackage{
+    amssymb,amsfonts,amsthm,mathtools,mathrsfs,bm,bbm,
+    float,booktabs,multirow,tabularx,siunitx,enumitem,
+    titlesec,subcaption,xcolor,graphicx,setspace,natbib,tikz
+}
+\RequirePackage[ruled,vlined]{algorithm2e}
+\RequirePackage[hmargin=30.4mm, vmargin=28.4mm]{geometry}
+
+% Hyperref & Cleveref (must load last)
+\definecolor{linkblue}{RGB}{0,0,180}
+\definecolor{citered}{RGB}{180,0,0}
+\RequirePackage[colorlinks=true, linkcolor=linkblue, citecolor=citered, urlcolor=linkblue]{hyperref}
+\RequirePackage{cleveref}
+
+% --- 2. Page Layout & Typography ---
+\AtBeginDocument{\small}
+\newcommand{\linespacing}[1]{\setstretch{#1}} % Uses loaded setspace package
+\widowpenalty=10000
+\clubpenalty=10000
+\emergencystretch=1em
+
+% --- 3. Headings & Captions ---
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\itshape}{\thesubsubsection.}{0.5em}{}
+
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{4pt}{2pt}
+
+\captionsetup[figure]{font=footnotesize, labelfont=bf, margin=2cm, justification=justified, singlelinecheck=false}
+\captionsetup[table]{position=bottom, font=footnotesize, margin=2cm}
+
+% --- 4. Theorem Environments ---
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem*{theorem*}{Theorem}
+\newtheorem*{proposition*}{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem*{remark*}{Remark}

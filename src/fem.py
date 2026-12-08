@@ -1,26 +1,22 @@
-from dataclasses import dataclass, field
-from typing import List, Tuple, Callable
-import time 
+from dataclasses import *
+from typing import *
 
 import numpy as np 
 from numpy import linalg, ndarray
 import scipy
 from scipy.sparse import csr_matrix, diags
-from scipy.special import logsumexp
-import matplotlib
+import matplotlib.tri
 
-from src.utils import *
 
 ## Include: core FEM, reflection, interpolation, Mesh, DOM.
 
 dim = 2 # [TODO : implement dim = 1 and 3 ?]
 tri = 3 #  [TODO : remove this global??]
 
-
 @dataclass
 class DOM: # (maybe [TODO]: other outer boundary such as hexagon/curve)
     n_resolves : int = 3
-    bounds = (-2, 2, -1, 1) # [x0, x1, y0, y1]
+    bounds = (-2., 2., -1., 1.) # [x0, x1, y0, y1]
     
     def _sdf_gradchi(self, x, dists, glists) : return dists, glists
     
@@ -73,7 +69,7 @@ class Mesh:
         self.elements = np.asarray(self.elements, int)
         
         # (TODO) : how about assert and assume already preprocessed
-        valid_idx, invm = np.unique(self.elements, return_inverse=True)
+        valid_idx = np.unique(self.elements)
         assert not len(valid_idx) < len(self.nodes)
         
         self.N, self.M = len(self.nodes), len(self.elements) 
@@ -89,10 +85,10 @@ class Mesh:
         x = self.nodes[self.elements] # [M, tri=3, dim]
         # [N, dim, dim] : each [[dx/dxi dx/deta], [dy/dxi, dy/deta]]
         J = np.stack((x[:, 1]-x[:,0], x[:, 2]-x[:,0]), -1) 
-        detJ = np.linalg.det(J)
+        detJ = linalg.det(J)
         if np.any(np.abs(detJ)<1e-14): raise ValueError("degenerate mesh founded")
         self.area = abs(detJ) / 2 
-        self.invJ = np.linalg.inv(J)
+        self.invJ = linalg.inv(J)
         # - [j00 + j10, j01 + j11], [j00, j01], and [j10, j11]  
         Nxa, Nxb = self.invJ[:, 0, :], self.invJ[:, 1, :]
         Nxc = -(Nxa + Nxb)
@@ -110,8 +106,6 @@ class Mesh:
         self.find = self.tri.get_trifinder()
         self.tree = scipy.spatial.cKDTree(self.nodes, balanced_tree=True) # NB search
         
-        # precompute D_l = M_lump^-1 * G_l for l={x,y}
-        # self.Dx, self.Dy = self.ass_react() 
         rows = np.repeat(self.elements, 3, axis=1).ravel() # [M*3*3].ravel
         cols = np.tile(self.elements, (1,3)).ravel() # [M*3*3].ravel
         w_grad = (self.area[:, None, None] / 3.0) * self.basis_grad
@@ -167,7 +161,7 @@ class Mesh:
             lamb0 = 1.0 - lamb1_2.sum(1)
             
             lll = np.column_stack([lamb0, lamb1_2[:,0], lamb1_2[:,1]])
-            # should we clip and normalize? i.e. lll.clip(0, 1), 
+            # should we clip and normalize? i.e. lll.clip(0, 1), or np.maximum(lll, 0.0) then lll /= lll.sum(1)[:, None]
             enodes[isin] = self.elements[e_in]
             lambdas[isin] = lll
         
@@ -178,6 +172,7 @@ class Mesh:
             
             out_pts = x[isout]
             _, cand = self.wall_tree.query(out_pts, k=min(4,len(self.wall_a))) #[num, 4] int
+            cand = np.atleast_2d(cand)
             start_a, edges = self.wall_a[cand], self.wall_e[cand]
 
             # Snap point onto the nearest line segment mathematically
@@ -187,12 +182,13 @@ class Mesh:
                     0, 1)
             proj_pts = start_a + t_proj[:, :, None] * edges
             
-            best_idx = np.linalg.norm(out_pts[:, None] - proj_pts, axis=2).argmin(axis=1)
+            best_idx = linalg.norm(out_pts[:, None] - proj_pts, axis=2).argmin(axis=1)
             best_walls = cand[np.arange(len(out_pts)), best_idx]
             snapped_pts = proj_pts[np.arange(len(out_pts)), best_idx]
             
             owners = self.wall_owner[best_walls]
-            lam_out = np.einsum('abc,ac->ab', self.invJ[owners], snapped_pts - self.nodes[self.elements[owners, 0]])
+            lam_out = np.einsum('abc,ac->ab', self.invJ[owners], 
+                                snapped_pts - self.nodes[self.elements[owners, 0]])
             ## 1-xi-eta, xi, eta
             weights = np.maximum(np.column_stack([1 - lam_out.sum(1), lam_out]), 0)
             lambdas[isout] = weights / weights.sum(1)[:, None] # Normalize
@@ -200,23 +196,86 @@ class Mesh:
             
         return enodes, lambdas 
     
-    def reflect_step(self, start, step_vector, max_bounces=5):
-        
-        raise NotImplementedError
+    def reflect_step(self, start, proposal, max_bounces=8):
+        """Exact ray-segment reflection from `start` to `proposal`.
+        Returns (final_pos, total_hits).
+        """
+        pos = np.asarray(start, float).copy()
+        disp = np.asarray(proposal, float) - pos
+        hits = 0
 
-    
+        def cross2d(v1, v2):
+            return v1[:, 0] * v2[:, 1] - v1[:, 1] * v2[:, 0]
+
+        for bounce in range(max_bounces + 1):
+            radius = linalg.norm(disp, axis=1) / 2.0 + self.wall_radius + 1e-10
+            nearby = self.wall_tree.query_ball_point(pos + disp / 2.0, radius)
+
+            p_ids = np.repeat(np.arange(len(pos)), [len(w) for w in nearby])
+            if not len(p_ids):
+                break
+            w_ids = np.concatenate([w for w in nearby if w])
+
+            move_vec, wall_vec = disp[p_ids], self.wall_e[w_ids]
+            delta = self.wall_a[w_ids] - pos[p_ids]
+            den = cross2d(move_vec, wall_vec)
+
+            valid = np.abs(den) > 1e-15
+            hit_time = np.full(len(p_ids), np.inf)
+            hit_pos = np.full(len(p_ids), np.inf)
+            hit_time[valid] = cross2d(delta[valid], wall_vec[valid]) / den[valid]
+            hit_pos[valid] = cross2d(delta[valid], move_vec[valid]) / den[valid]
+
+            is_hit = (
+                valid
+                & (hit_time >= -1e-9)
+                & (hit_time < 1.0 - 1e-12)
+                & (hit_pos >= -1e-9)
+                & (hit_pos <= 1.0 + 1e-9)
+            )
+            is_hit &= np.sum(move_vec * self.wall_normal[w_ids], axis=1) > 1e-14
+
+            first_time = np.full(len(pos), np.inf)
+            np.minimum.at(first_time, p_ids[is_hit], np.maximum(hit_time[is_hit], 0.0))
+
+            collided = np.isfinite(first_time)
+            if not np.any(collided):
+                break
+
+            if bounce == max_bounces:
+                raise RuntimeError("Reflection budget exhausted. Reduce the step or increase max_bounces.")
+            hits += int(np.sum(collided))
+
+            hit_wall = np.full(len(pos), len(self.wall_e))
+            is_first = np.zeros(len(hit_time), bool)
+            is_first[is_hit] = np.abs(hit_time[is_hit] - first_time[p_ids[is_hit]]) < 1e-8
+            np.minimum.at(hit_wall, p_ids[is_first], w_ids[is_first])
+
+            pos[~collided] += disp[~collided]
+            disp[~collided] = 0.0
+
+            n = self.wall_normal[hit_wall[collided]]
+            t_hit = first_time[collided, None]
+
+            pos[collided] += t_hit * disp[collided] - 1e-10 * n
+            rem_disp = (1.0 - t_hit) * disp[collided]
+            disp[collided] = rem_disp - 2.0 * np.sum(rem_disp * n, axis=1)[:, None] * n
+
+        pos += disp
+        return pos, hits
+
+
     def compute_relative_grad(self, f):
         # better 
         return np.column_stack([self.Dx @ f, self.Dy @ f])
-    
 
 def _get_quad(spec, ns=32, seed=555):
     if spec == 'axial4': 
-        points= np.sqrt(2) * np.array([[1,0],[-1,0],[-0,1],[0,-1]]) 
+        points= np.sqrt(2) * np.array([[1,0],[-1,0],[-0,1],[0,-1]],float) 
         w = np.full(4, 1/4)
     elif spec == 'axial5':
-        points = np.sqrt(6) * np.array([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]])
-        w = np.array([2/3, 1/12, 1/12, 1/12, 1/12])
+        points = np.sqrt(6) * np.array([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]],float)
+        w = np.array([2/3, 1/12, 1/12, 1/12, 1/12], float)
     elif spec == 'gh9':
         z1d = np.array([-np.sqrt(3), 0, np.sqrt(3)])
         w1d = np.array([1/6, 2/3, 1/6])
@@ -301,8 +360,7 @@ class StencilOps:
         return out
     
     def feyn_fwd(self, logv): # i.e. M^-1 @ Pi^T @ M^-1
-        # [TODO: try using -infty instead of -100]
-        out = np.full(self.n, -100.) ### just replace source with targ and so on for foward sweep
+        out = np.full(self.n, -np.inf) ### just replace source with targ and so on for foward sweep
         np.logaddexp.at(out, self.x1, self.lgw +logv[self.x0] +self.lgm[self.x0]) 
         return  out - self.lgm
     
@@ -348,105 +406,31 @@ class StencilOps:
     
     
     
-@dataclass  # [TODO : move this to `solver`] ? 
-class Ekern: # interaction kernel E (implement entire drift b(t,x,rho_t))
-    nodes : ndarray
-    gamma : float = .02
-    sigma : float = .3
-    # block : int = 256
+# @dataclass  # [TODO : move this to `solver`] ? 
+# class Ekern: # interaction kernel E (implement entire drift b(t,x,rho_t))
+#     nodes : ndarray
+#     gamma : float = .02
+#     sigma : float = .3
+#     # block : int = 256
     
-    def __post_init__(self):
-        # quite big computation, [TODO] : use offload in batch
-        diff = self.nodes[:, None, :] - self.nodes[None, :, :] # [N, N, dim] 
-        self.E = self.gamma * np.exp(
-            -.5 * np.sum(diff**2,-1)/self.sigma**2) # is [N, N] symmetricj
-        self.dE = - (diff/self.sigma**2) *self.E[:,:, None] # [N, N, dim=2]
+#     def __post_init__(self):
+#         # quite big computation, [TODO] : use offload in batch
+#         diff = self.nodes[:, None, :] - self.nodes[None, :, :] # [N, N, dim] 
+#         self.E = self.gamma * np.exp(
+#             -.5 * np.sum(diff**2,-1)/self.sigma**2) # is [N, N] symmetricj
+#         self.dE = - (diff/self.sigma**2) *self.E[:,:, None] # [N, N, dim=2]
         
-    def field(self, mesh: Mesh, rho, logphi, kappa): 
+#     def field(self, mesh: Mesh, rho, logphi, kappa): 
         
-        rho_mass = rho * mesh.mass[None,:] # rho, logphi: [T, N] and mass : [N,]
-        logW = - rho_mass @ self.E.T / kappa # [T, N] x [N, N] -> [T, N]
-        b = - np.einsum('ijd, tj->tid', self.dE, rho_mass) # [T, N, 2], contract over source node j
-        rel_grad = np.array([ # [T, N, 2]
-            mesh.compute_relative_grad(lp) for lp in logphi # each grad -> (N, 2)
-        ])
-        r = -np.einsum('ijd, tj,tjd->ti', self.dE, rho_mass, rel_grad)
-        # try clipping, but stay like this [TODO]
-        # r = np.clip(r, -20, 20)
-        return logW, b, r
+#         rho_mass = rho * mesh.mass[None,:] # rho, logphi: [T, N] and mass : [N,]
+#         logW = - rho_mass @ self.E.T / kappa # [T, N] x [N, N] -> [T, N]
+#         b = - np.einsum('ijd, tj->tid', self.dE, rho_mass) # [T, N, 2], contract over source node j
+#         rel_grad = np.array([ # [T, N, 2]
+#             mesh.compute_relative_grad(lp) for lp in logphi # each grad -> (N, 2)
+#         ])
+#         r = -np.einsum('ijd, tj,tjd->ti', self.dE, rho_mass, rel_grad)
+#         # try clipping, but stay like this [TODO]
+#         # r = np.clip(r, -20, 20)
+#         return logW, b, r
 
 
-############################ additional subclass DOM ############################
-
-@dataclass 
-class DOMobs1(DOM):
-    circles: List = field(default_factory=list)  # ((x, y), radius)
-    rrects: List = field(default_factory=list)  # corner-smoothed rectangle, [(x0, x1, y0, y1, rf), ...]
-
-    def __post_init__(self):
-        self.rrect_data = []
-        for x0, x1, y0, y1, rf in self.rrects:
-            c = np.array([0.5 * (x0 + x1), 0.5 * (y0 + y1)], dtype=float)
-            h = np.maximum(0.0, 0.5 * np.array([x1 - x0, y1 - y0]) - rf)
-            self.rrect_data.append((c, h, float(rf)))
-
-    def _sdf_gradchi(self, x, dists, grads):
-        
-        for (xc, yc), r in self.circles: 
-            diff = x - np.array([xc,yc])
-            norm = linalg.norm(diff, axis=1) 
-            dists += [norm-r]
-            grads += [diff / np.maximum(norm, 1e-14)[:, None]]
-        
-        # 2. C^{1,1} filleted rectangles (exact signed distance + outward normal)
-        for c, h, rf in self.rrect_data:
-            diff = x - c
-            q = np.abs(diff) - h
-            q_max = np.maximum(q, 0.0)
-            out_dist = linalg.norm(q_max, axis=1)
-            in_dist = np.minimum(np.maximum(q[:, 0], q[:, 1]), 0.0)
-            
-            dists += [out_dist + in_dist - rf]
-
-            sgn = np.where(diff >= 0.0, 1.0, -1.0)
-            ext_mask = out_dist > 1e-14
-            
-            g = np.zeros((x.shape[0], 2), dtype=float)
-            g[ext_mask] = sgn[ext_mask] * q_max[ext_mask] / out_dist[ext_mask, None]
-            
-            int_mask = ~ext_mask
-            closer_x = q[int_mask, 0] >= q[int_mask, 1]
-            g[int_mask, 0] = np.where(closer_x, sgn[int_mask, 0], 0.0)
-            g[int_mask, 1] = np.where(~closer_x, sgn[int_mask, 1], 0.0)
-            grads += [g]
-            
-        return dists, grads
-    
-
-@dataclass
-class Mesh1D: # similar 
-    
-    N: int = 121
-    def __post_init__(self):
-        from scipy.sparse import diags
-        self.nodes=np.linspace(-1,1,self.N)[:,None];dx=2/(self.N-1)
-        self.mass=np.full(self.N,dx);self.mass[[0,-1]]*=.5
-        self.r=0
-        D=diags([-np.ones(self.N-1),np.ones(self.N-1)],[-1,1],shape=(self.N,self.N)).tolil()/(2*dx)
-        D[0,0]=-1/dx;D[0,1]=1/dx;D[-1,-2]=-1/dx;D[-1,-1]=1/dx
-        self.D=D.tocoo()
-    def compute_relative_grad(self,f):
-        return (self.D@f)[:,None]
-
-
-class SLStencil1D(StencilOps):
-    @classmethod
-    def build(cls,mesh,b,dt,kappa,rule='gh9',ns=32,seed=555):
-        z=np.array([-np.sqrt(3),0,np.sqrt(3)]);w=np.array([1/6,2/3,1/6])
-        y=mesh.nodes[:,0,None]+dt*b[:,0,None]+np.sqrt(2*kappa*dt)*z
-        y=-1+2-np.abs((y+1)%4-2)
-        s=(y+1)*(mesh.N-1)/2;i=np.minimum(np.floor(s).astype(int),mesh.N-2);a=s-i
-        cols=np.stack([i,i+1],axis=-1).ravel()
-        weights=(np.stack([1-a,a],axis=-1)*w[None,:,None]).ravel()
-        rows=np.repeat(np.arange(mesh.N),6)
-        return cls(rows,cols,weights,mesh.mass)

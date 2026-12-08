@@ -17,7 +17,15 @@
         "**/mean_field_bridge.aux": true,
         "**/mean_field_bridge.log": true,
         "**/mean_field_bridge.gz": true,
-        "**/mean_field_bridge.out": true
+        "**/mean_field_bridge.out": true,
+        "**/owan_thesis_methods.aux": true,
+        "**/owan_thesis_methods.log": true,
+        "**/owan_thesis_methods.gz": true,
+        "**/owan_thesis_methods.out": true,
+        "**/main(1).aux": true,
+        "**/main(1).log": true,
+        "**/main(1).gz": true,
+        "**/main(1).out": true
     },
     "python-envs.defaultEnvManager": "ms-python.python:conda",
     "python-envs.defaultPackageManager": "ms-python.python:conda",
