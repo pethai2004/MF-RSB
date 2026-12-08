@@ -1,4 +1,4 @@
-```markdown
+
 # Density-Penalized Mean-Field Reflected Schrödinger Bridge (MF-RSB)
 
 
