@@ -1018,7 +1018,32 @@ $\theta$ & $n$ & $\bar q$ & $D_n$ & Terminal $L^1$ & Time (s)\\
 \label{fig:relaxation}
 \end{figure}
 
+\begin{algorithm}[htbp]
+    \caption{Reflected Euler--Maruyama particle simulation}
+    \label{alg:particle-simulation}
+    \KwIn{Initial density $\mu_{\rm init}$, nodal drift $b_k$, backward
+    potential $\Phi_k$, particle count $N_p$, and $m$ substeps per slab.}
+    \KwOut{Particle positions $X_k^i$ at $t_k=k\Delta t$.}
 
+    Set $\delta t=\Delta t/m$ and sample $X_0^1,\ldots,X_0^{N_p}$
+    from the piecewise-linear initial density $\mu_{\rm init}$\;
+    Set $u_k=b_k+2\kappa\nabla_h\log\Phi_k$, where $\nabla_h$ is the
+    recovered nodal gradient\;
+
+    \For{$k=0,\ldots,M-1$}{
+    Set $Y_0^i=X_k^i$ for all $i$\;
+    \For{$j=0,\ldots,m-1$}{
+        Set $\lambda=j/m$ and $u_{k,j}=\mathcal I_h[(1-\lambda)u_k+\lambda u_{k+1}]$\;
+        \For{$i=1,\ldots,N_p$}{
+        Draw $\xi_j^i\sim\mathcal N(0,I_d)$ and propose
+        $Z^i=Y_j^i+\delta t\,u_{k,j}(Y_j^i)+\sqrt{2\kappa\delta t}\,\xi_j^i$\;
+        Set $Y_{j+1}^i$ by tracing the segment from $Y_j^i$ to $Z^i$,
+        reflecting the remaining displacement at each boundary hit\;
+        }
+    }
+    Set $X_{k+1}^i=Y_m^i$ for all $i$\;
+    }
+\end{algorithm}
 
 
 

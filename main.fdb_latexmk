@@ -1,14 +1,14 @@
 # Fdb version 4
-["bibtex main"] 1796744334.15365 "main.aux" "main.bbl" "main" 1796744338.78599 0
+["bibtex main"] 1796746302.81421 "main.aux" "main.bbl" "main" 1796746307.49202 0
   "./references.bib" 1796497746.8394 17341 b4d6943f3afa0d7b63b036964fd3dfe8 ""
   "/usr/local/texlive/2025/texmf-dist/bibtex/bst/base/plain.bst" 1292289607 20613 bd3fbfa9f64872b81ac57a0dd2ed855f ""
-  "main.aux" 1796744338.48149 30951 32c406357ff93e4868606e978072ff73 "pdflatex"
+  "main.aux" 1796746307.21102 31266 a6b4a2056848aa82dc91956e530f22ef "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1796744334.25965 "/Users/owan/Desktop/MF-RSB/main.tex" "main.pdf" "main" 1796744338.78624 0
-  "/Users/owan/Desktop/MF-RSB/main.tex" 1796744329.11134 112925 1cdbb022d3392f0ad3ce849772b323e4 ""
+["pdflatex"] 1796746302.92628 "/Users/owan/Desktop/MF-RSB/main.tex" "main.pdf" "main" 1796746307.49227 0
+  "/Users/owan/Desktop/MF-RSB/main.tex" 1796746301.68333 114045 f55e42707623ac4b2b716626fc05e93d ""
   "/usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2025/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2025/texmf-dist/fonts/tfm/jknappen/ec/tcrm0900.tfm" 1136768653 1536 c4f439db76ef96a9c53bc437f35ffe20 ""
@@ -242,11 +242,11 @@
   "/usr/local/texlive/2025/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1741759541 5467155 19efa205003f9ecad95fbbaa6ff24da1 ""
   "/usr/local/texlive/2025/texmf-var/web2c/pdftex/pdflatex.fmt" 1741759532 3345739 f964173863ed3ae700b7c26b6278179e ""
   "/usr/local/texlive/2025/texmf.cnf" 1741450484 577 418a7058ec8e006d8704f60ecd22c938 ""
-  "main.aux" 1796744338.48149 30951 32c406357ff93e4868606e978072ff73 "pdflatex"
-  "main.bbl" 1796744334.25576 9967 15eba2b0b9190ab91d4a59c5cedcbc1a "bibtex main"
-  "main.out" 1796744338.48356 1770 ede251f7f5516961c16d50a353f24270 "pdflatex"
-  "main.tex" 1796744329.11134 112925 1cdbb022d3392f0ad3ce849772b323e4 ""
-  "main.toc" 1796744338.48383 2253 eb6842d3143a0cca008cdfd9a6bc6b4a "pdflatex"
+  "main.aux" 1796746307.21102 31266 a6b4a2056848aa82dc91956e530f22ef "pdflatex"
+  "main.bbl" 1796746302.92237 9967 15eba2b0b9190ab91d4a59c5cedcbc1a "bibtex main"
+  "main.out" 1796746307.21287 1770 ede251f7f5516961c16d50a353f24270 "pdflatex"
+  "main.tex" 1796746301.68333 114045 f55e42707623ac4b2b716626fc05e93d ""
+  "main.toc" 1796746307.21311 2253 eb6842d3143a0cca008cdfd9a6bc6b4a "pdflatex"
   "mymath.sty" 1796656878.98706 2049 1e8bd5bef7fd517cb1419b863caca568 ""
   "src/figures/fig1_density.png" 1796741812.06057 834956 582f4ad670d683727b042eb54a126988 ""
   "src/figures/fig1_particles.png" 1796741812.41013 704954 360b039a00fc6cc28bc36c5262a9fbf8 ""
