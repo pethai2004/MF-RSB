@@ -1,0 +1,30 @@
+\contentsline {section}{\numberline {1}Introduction}{1}{section.1}%
+\contentsline {paragraph}{Objectives and Scopes}{1}{paragraph*.1}%
+\contentsline {paragraph}{Contributions}{1}{paragraph*.2}%
+\contentsline {subsection}{\numberline {1.1}Literature Review}{2}{subsection.1.1}%
+\contentsline {section}{\numberline {2}Background Materials}{2}{section.2}%
+\contentsline {paragraph}{Settings}{2}{paragraph*.3}%
+\contentsline {subsection}{\numberline {2.1}Classical SB}{3}{subsection.2.1}%
+\contentsline {paragraph}{Dual for SB}{3}{paragraph*.6}%
+\contentsline {paragraph}{SB control formulation}{4}{paragraph*.7}%
+\contentsline {subsection}{\numberline {2.2}Solving SB}{5}{subsection.2.2}%
+\contentsline {paragraph}{Sinkhorn Scaling}{5}{paragraph*.9}%
+\contentsline {subsection}{\numberline {2.3}Mean-Field type Problems}{6}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Picard Iterate and PDEs discretization}{7}{subsection.2.4}%
+\contentsline {paragraph}{Picard}{7}{paragraph*.10}%
+\contentsline {paragraph}{Semi-Lagrangian discretization}{8}{paragraph*.11}%
+\contentsline {paragraph}{Weak Form for Finite Element Discretization}{8}{paragraph*.12}%
+\contentsline {section}{\numberline {3}Density-Penalized MFR-SB Problem}{8}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Problem Formulation}{8}{subsection.3.1}%
+\contentsline {paragraph}{Assumptions}{9}{paragraph*.13}%
+\contentsline {paragraph}{Picard--Sinkhorn iteration.}{11}{paragraph*.14}%
+\contentsline {paragraph}{Time splitting.}{11}{paragraph*.15}%
+\contentsline {paragraph}{Semi-Lagrangian discretization for the entropic problem.}{12}{paragraph*.16}%
+\contentsline {section}{\numberline {4}Conclusion and Future Works}{13}{section.4}%
+\contentsline {paragraph}{Conclusion}{13}{paragraph*.18}%
+\contentsline {paragraph}{Limitation and Future Works}{13}{paragraph*.19}%
+\contentsline {section}{\numberline {5}Numerical Experiments}{14}{section.5}%
+\contentsline {paragraph}{One-dimensional regimes.}{17}{paragraph*.24}%
+\contentsline {paragraph}{Wall-weighted congestion on the maze.}{18}{paragraph*.27}%
+\contentsline {paragraph}{Splitting and quadrature for the coupled problem.}{19}{paragraph*.30}%
+\contentsline {paragraph}{Relaxation parameter.}{21}{paragraph*.32}%

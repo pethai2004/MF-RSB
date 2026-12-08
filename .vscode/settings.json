@@ -25,15 +25,12 @@
         "**/main(1).aux": true,
         "**/main(1).log": true,
         "**/main(1).gz": true,
-        "**/main(1).out": true
+        "**/main(1).out": true,
+        "**/slide.aux": true,
+        "**/slide.log": true,
+        "**/slide.gz": true,
+        "**/slide.out": true
     },
-    "python-envs.defaultEnvManager": "ms-python.python:conda",
-    "python-envs.defaultPackageManager": "ms-python.python:conda",
-    "python-envs.pythonProjects": [
-        {
-            "path": ".",
-            "envManager": "ms-python.python:venv",
-            "packageManager": "ms-python.python:pip"
-        }
-    ]
+    "python-envs.defaultEnvManager": "ms-python.python:venv",
+    "python-envs.defaultPackageManager": "ms-python.python:pip"
 }

@@ -1,0 +1,6 @@
+numpy==2.3.5
+scipy==1.17.0
+matplotlib==3.10.8
+gmsh==4.15.2
+pillow==13.0.0
+threadpoolctl==3.6.0

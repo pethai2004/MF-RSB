@@ -1,28 +1,337 @@
 \relax 
-\citation{Caluya2020ReflectedBridge,Eldesoukey2026MeanFieldSinkhorn}
-\citation{Adu2026ReflectedSchrodinger}
-\citation{LiuKalise2026}
-\citation{Deng2024ReflectedGenerative}
-\citation{Rapakoulias2023DiscreteCovariance,Rapakoulias2025MeanFieldGMM}
-\citation{Liu2022DeepGSB}
-\citation{CalzolaCarliniDupuisSilva2023,CarliniCoscetti2026,CarliniSilva2013}
-\citation{BatkaiCsomosFarkasNickel2011}
-\citation{BatkaiCsomosFarkasNickel2011}
-\@writefile{toc}{\contentsline {section}{\numberline {1}Abstract}{1}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}Related Works}{1}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3}Problem Formulation}{1}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4}Numerical Scheme}{1}{}\protected@file@percent }
-\citation{CalzolaCarliniDupuisSilva2023}
-\citation{CarliniSilva2013}
-\citation{}
-\citation{}
-\citation{milstein2000numerical}
-\bibstyle{plainnat}
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{Follmer1988SaintFlour,Leonard2014_SurveySchrodingerOT}
+\citation{Leonard2012_SchrodingerMongeKantorovich,Leonard2014_SurveySchrodingerOT,Gentil2017_AnalogyOptimalTransportMinimalEntropy,Chen2021_SinkhornMongeSchrodingerBridge}
+\citation{Cuturi2013Sinkhorn,Chen2021_SinkhornMongeSchrodingerBridge}
+\citation{Achdou2012_MFGPlanningNumerics,Ren2023_EntropicPathDependentMFG}
+\citation{Caluya2021_ReflectedSBPathConstraints}
+\citation{Eldesoukey2026_GeneralizedSinkhornMFSB}
+\citation{Teter2025_ControlAffineGeneralizedBohm,Caluya2021_WassersteinProximalNonlinearDrift,DiMarino2020_OptimalTransportSinkhornConvergence,Teter2026_HopfColeControlAffineSB,Chen2016_EntropicHilbertMetric}
+\citation{Caluya2021_ReflectedSBPathConstraints}
+\citation{Deng2024_ReflectedSBGenerative}
+\citation{Eldesoukey2026_GeneralizedSinkhornMFSB}
+\citation{Eldesoukey2026_SecondOrderPartialMFSB}
+\citation{Eldesoukey2026_KineticSwarmingSB}
+\citation{Liu2024_ReflectedSB_PDEOptimization}
+\citation{Benamou2019_EntropyVariationalMFG}
+\citation{Orrieri2019_VariationalMFGPlanning}
+\citation{Achdou2012_MFGPlanningNumerics}
+\citation{Ringh2022_GraphSinkhornTensor}
+\citation{Chen2024_DensityControlInteracting}
+\citation{Rapakoulias2023_DiscreteCovarianceSDP,Rapakoulias2025_MeanFieldSBGMM}
+\citation{Hernandez2026_OptimalTransportMcKeanVlasov,DePascale2024_VariationalMultiPopulationMFG}
+\providecommand \oddpage@label [2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Objectives and Scopes}{1}{paragraph*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Contributions}{1}{paragraph*.2}\protected@file@percent }
+\citation{Benamou2000_ComputationalFluidMongeKantorovich,Leonard2014_SurveySchrodingerOT,Nutz2021_IntroEntropicOptimalTransport,Gentil2017_AnalogyOptimalTransportMinimalEntropy}
+\citation{Nutz2021_IntroEntropicOptimalTransport}
+\citation{Leonard2014_SurveySchrodingerOT}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Literature Review}{2}{subsection.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Background Materials}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Settings}{2}{paragraph*.3}\protected@file@percent }
+\newlabel{eq:kl}{{1}{2}{Settings}{equation.1}{}}
+\newlabel{eq:kl@cref}{{[equation][1][]1}{[1][2][]2}{}{}{}}
+\newlabel{eq:coupling-set}{{2}{2}{Settings}{equation.2}{}}
+\newlabel{eq:coupling-set@cref}{{[equation][2][]2}{[1][2][]2}{}{}{}}
+\newlabel{eq:ref-diffusion}{{3}{2}{Settings}{equation.3}{}}
+\newlabel{eq:ref-diffusion@cref}{{[equation][3][]3}{[1][2][]2}{}{}{}}
+\citation{Leonard2014_SurveySchrodingerOT}
+\citation{Follmer1988SaintFlour}
+\citation{Leonard2014_SurveySchrodingerOT}
+\citation{Nutz2021_IntroEntropicOptimalTransport}
+\citation{Gentil2017_AnalogyOptimalTransportMinimalEntropy}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Classical SB}{3}{subsection.2.1}\protected@file@percent }
+\newlabel{eq:sb-optimal}{{{SB dyn}}{3}{Classical SB}{AMS.4}{}}
+\newlabel{eq:sb-optimal@cref}{{[equation][2147483647][]{SB dyn}}{[1][3][]3}{}{}{}}
+\newlabel{eq:sb-static}{{{SB static}}{3}{Classical SB}{AMS.5}{}}
+\newlabel{eq:sb-static@cref}{{[equation][2147483647][]{SB static}}{[1][3][]3}{}{}{}}
+\newlabel{eq:disintegration-kl}{{4}{3}{Classical SB}{equation.4}{}}
+\newlabel{eq:disintegration-kl@cref}{{[equation][4][]4}{[1][3][]3}{}{}{}}
+\newlabel{eq:optimal-kl}{{5}{3}{Classical SB}{equation.5}{}}
+\newlabel{eq:optimal-kl@cref}{{[equation][5][]5}{[1][3][]3}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Dual for SB}{3}{paragraph*.6}\protected@file@percent }
+\newlabel{eq:sb-dyn-dual-l1}{{6}{3}{Dual for SB}{equation.6}{}}
+\newlabel{eq:sb-dyn-dual-l1@cref}{{[equation][6][]6}{[1][3][]3}{}{}{}}
+\newlabel{eq:one-pot-sup}{{7}{3}{Dual for SB}{equation.7}{}}
+\newlabel{eq:one-pot-sup@cref}{{[equation][7][]7}{[1][3][]3}{}{}{}}
+\newlabel{eq:sb-dual-one-pot}{{8}{3}{Dual for SB}{equation.8}{}}
+\newlabel{eq:sb-dual-one-pot@cref}{{[equation][8][]8}{[1][3][]3}{}{}{}}
+\citation{Nutz2021_IntroEntropicOptimalTransport,Leonard2014_SurveySchrodingerOT}
+\citation{Leonard2014_SurveySchrodingerOT}
+\citation{Nutz2021_IntroEntropicOptimalTransport}
+\citation{Nutz2021_IntroEntropicOptimalTransport}
+\citation{Leonard2014_SurveySchrodingerOT}
+\citation{Gentil2017_AnalogyOptimalTransportMinimalEntropy}
+\citation{Benamou2000_ComputationalFluidMongeKantorovich,Chen2021_SinkhornMongeSchrodingerBridge}
+\citation{Leonard2014_SurveySchrodingerOT}
+\newlabel{eq:entropy-var-ineq}{{9}{4}{Dual for SB}{equation.9}{}}
+\newlabel{eq:entropy-var-ineq@cref}{{[equation][9][]9}{[1][3][]4}{}{}{}}
+\newlabel{eq:sb-factorized}{{10}{4}{Dual for SB}{equation.10}{}}
+\newlabel{eq:sb-factorized@cref}{{[equation][10][]10}{[1][4][]4}{}{}{}}
+\newlabel{eq:el-first-variation}{{11}{4}{Euler-Lagrange characterization}{equation.11}{}}
+\newlabel{eq:el-first-variation@cref}{{[equation][11][]11}{[1][4][]4}{}{}{}}
+\newlabel{eq:sb-endpoint-equations}{{12}{4}{Euler-Lagrange characterization}{equation.12}{}}
+\newlabel{eq:sb-endpoint-equations@cref}{{[equation][12][]12}{[1][4][]4}{}{}{}}
+\newlabel{eq:sb-propagated-factors}{{13}{4}{Dual for SB}{equation.13}{}}
+\newlabel{eq:sb-propagated-factors@cref}{{[equation][13][]13}{[1][4][]4}{}{}{}}
+\newlabel{eq:sb-product-marginal}{{14}{4}{Dual for SB}{equation.14}{}}
+\newlabel{eq:sb-product-marginal@cref}{{[equation][14][]14}{[1][4][]4}{}{}{}}
+\newlabel{eq:classical-sb-fb}{{15}{4}{Dual for SB}{equation.15}{}}
+\newlabel{eq:classical-sb-fb@cref}{{[equation][15][]15}{[1][4][]4}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{SB control formulation}{4}{paragraph*.7}\protected@file@percent }
+\newlabel{eq:fokker-planck-control}{{16}{4}{SB control formulation}{equation.16}{}}
+\newlabel{eq:fokker-planck-control@cref}{{[equation][16][]16}{[1][4][]4}{}{}{}}
+\newlabel{eq:radon-nikodym-sb}{{17}{4}{SB control formulation}{equation.17}{}}
+\newlabel{eq:radon-nikodym-sb@cref}{{[equation][17][]17}{[1][4][]4}{}{}{}}
+\citation{Nutz2021_IntroEntropicOptimalTransport}
+\citation{Benamou2015_IterativeBregman}
+\citation{Chizat2018_ScalingUnbalancedOT}
+\citation{Nutz2021_IntroEntropicOptimalTransport}
+\citation{Chen2016_EntropicHilbertMetric,Teter2023ContractionLinearSB}
+\newlabel{eq:sb-fokker-planck_standard}{{{SB dyn SOC}}{5}{SB control formulation}{AMS.8}{}}
+\newlabel{eq:sb-fokker-planck_standard@cref}{{[equation][2147483647][]{SB dyn SOC}}{[1][5][]5}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Solving SB}{5}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Sinkhorn Scaling}{5}{paragraph*.9}\protected@file@percent }
+\newlabel{eq:dynamic-sinkhorn-factors}{{19}{5}{Sinkhorn Scaling}{equation.19}{}}
+\newlabel{eq:dynamic-sinkhorn-factors@cref}{{[equation][19][]19}{[1][5][]5}{}{}{}}
+\newlabel{eq:sinkhorn-dual-monotonicity}{{20}{5}{Sinkhorn Scaling}{equation.20}{}}
+\newlabel{eq:sinkhorn-dual-monotonicity@cref}{{[equation][20][]20}{[1][5][]5}{}{}{}}
+\newlabel{eq:dynamic-ipfp}{{21}{5}{Sinkhorn Scaling}{equation.21}{}}
+\newlabel{eq:dynamic-ipfp@cref}{{[equation][21][]21}{[1][5][]5}{}{}{}}
+\newlabel{eq:ipfp-tv-convergence}{{22}{5}{Continuous IPFP and convergence}{equation.22}{}}
+\newlabel{eq:ipfp-tv-convergence@cref}{{[equation][22][]22}{[1][5][]5}{}{}{}}
+\newlabel{eq:discrete-static-sb}{{23}{5}{Example Sinkhorn updates}{equation.23}{}}
+\newlabel{eq:discrete-static-sb@cref}{{[equation][23][]23}{[1][5][]5}{}{}{}}
+\citation{Chaintron2022PropagationOfChaosII}
+\citation{Chen2024_LargeDevReflectedParticles}
+\citation{Fischer2014_LargeDevRateEmpiricalMeasures,Backhoff2020_MeanFieldSBTheory}
+\citation{Hernandez2026_OptimalTransportMcKeanVlasov}
+\citation{Hernandez2026_OptimalTransportMcKeanVlasov}
+\newlabel{eq:discrete-scaling-system}{{24}{6}{Example Sinkhorn updates}{equation.24}{}}
+\newlabel{eq:discrete-scaling-system@cref}{{[equation][24][]24}{[1][5][]6}{}{}{}}
+\newlabel{eq:discrete-sinkhorn-iter}{{25}{6}{Example Sinkhorn updates}{equation.25}{}}
+\newlabel{eq:discrete-sinkhorn-iter@cref}{{[equation][25][]25}{[1][5][]6}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Mean-Field type Problems}{6}{subsection.2.3}\protected@file@percent }
+\newlabel{eq:mckean-sde}{{26}{6}{Mean-Field type Problems}{equation.26}{}}
+\newlabel{eq:mckean-sde@cref}{{[equation][26][]26}{[1][6][]6}{}{}{}}
+\newlabel{eq:reflected-interacting-particles}{{27}{6}{Mean-Field type Problems}{equation.27}{}}
+\newlabel{eq:reflected-interacting-particles@cref}{{[equation][27][]27}{[1][6][]6}{}{}{}}
+\newlabel{eq:reflected-mckean-copies}{{28}{6}{Mean-Field type Problems}{equation.28}{}}
+\newlabel{eq:reflected-mckean-copies@cref}{{[equation][28][]28}{[1][6][]6}{}{}{}}
+\newlabel{eq:mv-reflected-ito-alt}{{29}{6}{Mean-Field type Problems}{equation.29}{}}
+\newlabel{eq:mv-reflected-ito-alt@cref}{{[equation][29][]29}{[1][6][]6}{}{}{}}
+\newlabel{eq:mv-neumann-martingale-alt}{{30}{6}{Mean-Field type Problems}{equation.30}{}}
+\newlabel{eq:mv-neumann-martingale-alt@cref}{{[equation][30][]30}{[1][6][]6}{}{}{}}
+\citation{Otto2001Geometry,Backhoff2020_MeanFieldSBTheory}
+\newlabel{eq:mv-weak-fp-alt}{{31}{7}{Mean-Field type Problems}{equation.31}{}}
+\newlabel{eq:mv-weak-fp-alt@cref}{{[equation][31][]31}{[1][6][]7}{}{}{}}
+\newlabel{eq:mv-green-identity-alt}{{32}{7}{Mean-Field type Problems}{equation.32}{}}
+\newlabel{eq:mv-green-identity-alt@cref}{{[equation][32][]32}{[1][7][]7}{}{}{}}
+\newlabel{eq:mv-strong-fp-alt}{{33}{7}{Mean-Field type Problems}{equation.33}{}}
+\newlabel{eq:mv-strong-fp-alt@cref}{{[equation][33][]33}{[1][7][]7}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Picard Iterate and PDEs discretization}{7}{subsection.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Picard}{7}{paragraph*.10}\protected@file@percent }
+\newlabel{sec:picard-prelim}{{2.4}{7}{Picard}{paragraph*.10}{}}
+\newlabel{sec:picard-prelim@cref}{{[subsection][4][2]2.4}{[1][7][]7}{}{}{}}
+\newlabel{eq:picard-iteration}{{34}{7}{Picard}{equation.34}{}}
+\newlabel{eq:picard-iteration@cref}{{[equation][34][]34}{[1][7][]7}{}{}{}}
+\newlabel{thm:banach}{{7}{7}{Banach-Picard}{theorem.7}{}}
+\newlabel{thm:banach@cref}{{[theorem][7][]7}{[1][7][]7}{}{}{}}
+\newlabel{thm:ostrowski}{{8}{7}{Ostrowski, local}{theorem.8}{}}
+\newlabel{thm:ostrowski@cref}{{[theorem][8][]8}{[1][7][]7}{}{}{}}
+\newlabel{eq:coupled-fixed-point}{{36}{7}{Picard}{equation.36}{}}
+\newlabel{eq:coupled-fixed-point@cref}{{[equation][36][]36}{[1][7][]7}{}{}{}}
+\newlabel{eq:lagged-iteration}{{37}{7}{Picard}{equation.37}{}}
+\newlabel{eq:lagged-iteration@cref}{{[equation][37][]37}{[1][7][]7}{}{}{}}
+\citation{Carlini2015_SLDegenerateMFG}
+\citation{Calzola2023_SLObliqueBoundary}
+\@writefile{toc}{\contentsline {paragraph}{Semi-Lagrangian discretization}{8}{paragraph*.11}\protected@file@percent }
+\newlabel{eq:sl-transport}{{38}{8}{Semi-Lagrangian discretization}{equation.38}{}}
+\newlabel{eq:sl-transport@cref}{{[equation][38][]38}{[1][8][]8}{}{}{}}
+\newlabel{eq:p1-interp}{{39}{8}{Semi-Lagrangian discretization}{equation.39}{}}
+\newlabel{eq:p1-interp@cref}{{[equation][39][]39}{[1][8][]8}{}{}{}}
+\newlabel{eq:sl-backward-step}{{40}{8}{Semi-Lagrangian discretization}{equation.40}{}}
+\newlabel{eq:sl-backward-step@cref}{{[equation][40][]40}{[1][8][]8}{}{}{}}
+\newlabel{eq:1d-stencil}{{41}{8}{Semi-Lagrangian discretization}{equation.41}{}}
+\newlabel{eq:1d-stencil@cref}{{[equation][41][]41}{[1][8][]8}{}{}{}}
+\newlabel{eq:mirror-reflection}{{42}{8}{Semi-Lagrangian discretization}{equation.42}{}}
+\newlabel{eq:mirror-reflection@cref}{{[equation][42][]42}{[1][8][]8}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Weak Form for Finite Element Discretization}{8}{paragraph*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Density-Penalized MFR-SB Problem}{8}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Problem Formulation}{8}{subsection.3.1}\protected@file@percent }
+\newlabel{eq:penalized-mfrsb}{{43}{8}{Problem Formulation}{equation.43}{}}
+\newlabel{eq:penalized-mfrsb@cref}{{[equation][43][]43}{[1][8][]8}{}{}{}}
+\citation{Achdou2012_MFGPlanningNumerics}
+\citation{Eldesoukey2026_GeneralizedSinkhornMFSB,Eldesoukey2026_SecondOrderPartialMFSB,Eldesoukey2026_KineticSwarmingSB}
+\citation{Gueant2012_MFGQuadraticHamiltonian}
+\newlabel{eq:penalized-mfrsb-stochastic-control}{{44}{9}{Problem Formulation}{equation.44}{}}
+\newlabel{eq:penalized-mfrsb-stochastic-control@cref}{{[equation][44][]44}{[1][8][]9}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Assumptions}{9}{paragraph*.13}\protected@file@percent }
+\newlabel{prop:mfrsb-optimality}{{10}{9}{First-order necessary conditions}{theorem.10}{}}
+\newlabel{prop:mfrsb-optimality@cref}{{[theorem][10][]10}{[1][9][]9}{}{}{}}
+\newlabel{eq:mfrsb-fb-system}{{45}{9}{First-order necessary conditions}{equation.45}{}}
+\newlabel{eq:mfrsb-fb-system@cref}{{[equation][45][]45}{[1][9][]9}{}{}{}}
+\newlabel{rem:finite-particle-density-penalized}{{11}{9}{}{theorem.11}{}}
+\newlabel{rem:finite-particle-density-penalized@cref}{{[theorem][11][]11}{[1][9][]9}{}{}{}}
+\newlabel{cor:mfrsb-path-law}{{12}{9}{}{theorem.12}{}}
+\newlabel{cor:mfrsb-path-law@cref}{{[theorem][12][]12}{[1][9][]9}{}{}{}}
+\newlabel{rem:mfrsb-endpoint-equations}{{13}{10}{Endpoint equations}{theorem.13}{}}
+\newlabel{rem:mfrsb-endpoint-equations@cref}{{[theorem][13][]13}{[1][9][]10}{}{}{}}
+\newlabel{eq:mfrsb-endpoint-equations}{{46}{10}{Endpoint equations}{equation.46}{}}
+\newlabel{eq:mfrsb-endpoint-equations@cref}{{[equation][46][]46}{[1][9][]10}{}{}{}}
+\newlabel{eq:mfrsb-frozen-scaling}{{47}{10}{Endpoint equations}{equation.47}{}}
+\newlabel{eq:mfrsb-frozen-scaling@cref}{{[equation][47][]47}{[1][10][]10}{}{}{}}
+\newlabel{eq:mfrsb-fp-residual}{{48}{10}{Assumptions}{equation.48}{}}
+\newlabel{eq:mfrsb-fp-residual@cref}{{[equation][48][]48}{[1][10][]10}{}{}{}}
+\newlabel{eq:mfrsb-controlled-adjoint}{{49}{10}{Assumptions}{equation.49}{}}
+\newlabel{eq:mfrsb-controlled-adjoint@cref}{{[equation][49][]49}{[1][10][]10}{}{}{}}
+\newlabel{eq:mfrsb-lagrangian}{{50}{10}{Assumptions}{equation.50}{}}
+\newlabel{eq:mfrsb-lagrangian@cref}{{[equation][50][]50}{[1][10][]10}{}{}{}}
+\newlabel{eq:mfrsb-control-stationarity}{{51}{10}{Assumptions}{equation.51}{}}
+\newlabel{eq:mfrsb-control-stationarity@cref}{{[equation][51][]51}{[1][10][]10}{}{}{}}
+\newlabel{eq:mfrsb-density-stationarity}{{52}{10}{Assumptions}{equation.52}{}}
+\newlabel{eq:mfrsb-density-stationarity@cref}{{[equation][52][]52}{[1][10][]10}{}{}{}}
+\newlabel{eq:mfrsb-hjb}{{53}{10}{Assumptions}{equation.53}{}}
+\newlabel{eq:mfrsb-hjb@cref}{{[equation][53][]53}{[1][10][]10}{}{}{}}
+\newlabel{eq:mfrsb-controlled-fp}{{54}{10}{Assumptions}{equation.54}{}}
+\newlabel{eq:mfrsb-controlled-fp@cref}{{[equation][54][]54}{[1][10][]10}{}{}{}}
+\citation{Eldesoukey2026_GeneralizedSinkhornMFSB}
+\newlabel{eq:mfrsb-girsanov}{{55}{11}{Assumptions}{equation.55}{}}
+\newlabel{eq:mfrsb-girsanov@cref}{{[equation][55][]55}{[1][10][]11}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Picard--Sinkhorn iteration.}{11}{paragraph*.14}\protected@file@percent }
+\newlabel{eq:mfrsb-picard-maps}{{56}{11}{Picard--Sinkhorn iteration}{equation.56}{}}
+\newlabel{eq:mfrsb-picard-maps@cref}{{[equation][56][]56}{[1][11][]11}{}{}{}}
+\newlabel{eq:fb-picard-pair}{{57}{11}{Picard--Sinkhorn iteration}{equation.57}{}}
+\newlabel{eq:fb-picard-pair@cref}{{[equation][57][]57}{[1][11][]11}{}{}{}}
+\newlabel{eq:fk-picard}{{58}{11}{Picard--Sinkhorn iteration}{equation.58}{}}
+\newlabel{eq:fk-picard@cref}{{[equation][58][]58}{[1][11][]11}{}{}{}}
+\newlabel{eq:endpoint-scaling-picard}{{59}{11}{Picard--Sinkhorn iteration}{equation.59}{}}
+\newlabel{eq:endpoint-scaling-picard@cref}{{[equation][59][]59}{[1][11][]11}{}{}{}}
+\newlabel{eq:mfrsb-sinkhorn-pass}{{60}{11}{Picard--Sinkhorn iteration}{equation.60}{}}
+\newlabel{eq:mfrsb-sinkhorn-pass@cref}{{[equation][60][]60}{[1][11][]11}{}{}{}}
+\newlabel{eq:mfrsb-outer-step}{{61}{11}{Picard--Sinkhorn iteration}{equation.61}{}}
+\newlabel{eq:mfrsb-outer-step@cref}{{[equation][61][]61}{[1][11][]11}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Time splitting.}{11}{paragraph*.15}\protected@file@percent }
+\newlabel{eq:strang-split}{{62}{11}{Time splitting}{equation.62}{}}
+\newlabel{eq:strang-split@cref}{{[equation][62][]62}{[1][11][]11}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Semi-Lagrangian discretization for the entropic problem.}{12}{paragraph*.16}\protected@file@percent }
+\newlabel{eq:discrete-v-entry}{{63}{12}{Semi-Lagrangian discretization for the entropic problem}{equation.63}{}}
+\newlabel{eq:discrete-v-entry@cref}{{[equation][63][]63}{[1][12][]12}{}{}{}}
+\newlabel{eq:discrete-v-jacobian}{{64}{12}{Semi-Lagrangian discretization for the entropic problem}{equation.64}{}}
+\newlabel{eq:discrete-v-jacobian@cref}{{[equation][64][]64}{[1][12][]12}{}{}{}}
+\newlabel{eq:discrete-convolution-bv}{{65}{12}{Semi-Lagrangian discretization for the entropic problem}{equation.65}{}}
+\newlabel{eq:discrete-convolution-bv@cref}{{[equation][65][]65}{[1][12][]12}{}{}{}}
+\newlabel{eq:sl-pi-entry}{{66}{12}{Semi-Lagrangian discretization for the entropic problem}{equation.66}{}}
+\newlabel{eq:sl-pi-entry@cref}{{[equation][66][]66}{[1][12][]12}{}{}{}}
+\newlabel{eq:discrete-strang-matrices}{{67}{12}{Semi-Lagrangian discretization for the entropic problem}{equation.67}{}}
+\newlabel{eq:discrete-strang-matrices@cref}{{[equation][67][]67}{[1][12][]12}{}{}{}}
+\newlabel{eq:mass-pair}{{68}{12}{Semi-Lagrangian discretization for the entropic problem}{equation.68}{}}
+\newlabel{eq:mass-pair@cref}{{[equation][68][]68}{[1][12][]12}{}{}{}}
+\newlabel{rem:picard-sinkhorn-complexity}{{14}{12}{Computational complexity}{theorem.14}{}}
+\newlabel{rem:picard-sinkhorn-complexity@cref}{{[theorem][14][]14}{[1][12][]12}{}{}{}}
+\@writefile{loa}{\contentsline {algocf}{\numberline {1}{\ignorespaces Picard--Sinkhorn iteration in matrix form}}{13}{algocf.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{alg:discrete-picard-sinkhorn}{{1}{13}{Semi-Lagrangian discretization for the entropic problem}{algocf.1}{}}
+\newlabel{alg:discrete-picard-sinkhorn@cref}{{[algorithm][1][]1}{[1][12][]13}{}{}{}}
+\newlabel{eq:picard-sinkhorn-work}{{69}{13}{Computational complexity}{equation.69}{}}
+\newlabel{eq:picard-sinkhorn-work@cref}{{[equation][69][]69}{[1][12][]13}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Conclusion and Future Works}{13}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Conclusion}{13}{paragraph*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Limitation and Future Works}{13}{paragraph*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Numerical Experiments}{14}{section.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Fixed-point iterates on the maze. The action $J_h$ uses trapezoidal integration of the kinetic and running density costs on the returned pair. Solve times are elapsed seconds through the last sweep and exclude particle simulation and plotting.}}{14}{table.caption.20}\protected@file@percent }
+\newlabel{tab:maze_convergence}{{1}{14}{Fixed-point iterates on the maze. The action $J_h$ uses trapezoidal integration of the kinetic and running density costs on the returned pair. Solve times are elapsed seconds through the last sweep and exclude particle simulation and plotting}{table.caption.20}{}}
+\newlabel{tab:maze_convergence@cref}{{[table][1][]1}{[1][14][]14}{}{}{}}
+\newlabel{eq:nodal-err-norms}{{70}{15}{Numerical Experiments}{equation.70}{}}
+\newlabel{eq:nodal-err-norms@cref}{{[equation][70][]70}{[1][15][]15}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Frozen-field error at $t=0$. All three references use $h_{\rm  req}=0.035$, with $640$ time steps for the temporal sweep, $160$ for the spatial sweep and $320$ for the coupled sweep. $N_x$ counts the vertices of the trial mesh.}}{15}{table.caption.21}\protected@file@percent }
+\newlabel{tab:frozen_convergence}{{2}{15}{Frozen-field error at $t=0$. All three references use $h_{\rm req}=0.035$, with $640$ time steps for the temporal sweep, $160$ for the spatial sweep and $320$ for the coupled sweep. $N_x$ counts the vertices of the trial mesh}{table.caption.21}{}}
+\newlabel{tab:frozen_convergence@cref}{{[table][2][]2}{[1][15][]15}{}{}{}}
+\newlabel{fig:maze_density}{{1a}{16}{Matched nodal density $p(t,x)$}{figure.caption.22}{}}
+\newlabel{fig:maze_density@cref}{{[subfigure][1][1]1a}{[1][15][]16}{}{}{}}
+\newlabel{sub@fig:maze_density}{{a}{16}{Matched nodal density $p(t,x)$}{figure.caption.22}{}}
+\newlabel{sub@fig:maze_density@cref}{{[subfigure][1][1]1a}{[1][15][]16}{}{}{}}
+\newlabel{fig:maze_particles}{{1b}{16}{Particle cloud and eight highlighted paths}{figure.caption.22}{}}
+\newlabel{fig:maze_particles@cref}{{[subfigure][2][1]1b}{[1][15][]16}{}{}{}}
+\newlabel{sub@fig:maze_particles}{{b}{16}{Particle cloud and eight highlighted paths}{figure.caption.22}{}}
+\newlabel{sub@fig:maze_particles@cref}{{[subfigure][2][1]1b}{[1][15][]16}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Model (i) at $t=0,0.32,0.66,1$, shown at the same four times for the density and the particles. The particle run uses $1600$ paths, seed $991$ and eight reflected Euler--Maruyama substeps per slab. The cloud displays every fourth particle. The terminal PDE discrepancy is $\mathrm  {SW}_2=1.24\times 10^{-5}$ and the terminal particle discrepancy is $4.60\times 10^{-2}$. All terminal particles lie in the mesh, with $23527$ wall hits counted over the full run.}}{16}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:maze_evolution}{{1}{16}{Model (i) at $t=0,0.32,0.66,1$, shown at the same four times for the density and the particles. The particle run uses $1600$ paths, seed $991$ and eight reflected Euler--Maruyama substeps per slab. The cloud displays every fourth particle. The terminal PDE discrepancy is $\mathrm {SW}_2=1.24\times 10^{-5}$ and the terminal particle discrepancy is $4.60\times 10^{-2}$. All terminal particles lie in the mesh, with $23527$ wall hits counted over the full run}{figure.caption.22}{}}
+\newlabel{fig:maze_evolution@cref}{{[figure][1][]1}{[1][15][]16}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Frozen-field comparisons. Left, Lie and Strang at $h_{\rm  req}=0.04$ and Strang at $0.11$, relative to the fine mesh with $320$ steps. Right, the discrepancy from GH9 at the same $\Delta t$ and $h_{\rm  req}=0.07$. The Monte Carlo rule holds the $16$ Gaussian draws and their negatives fixed across steps.}}{17}{figure.caption.23}\protected@file@percent }
+\newlabel{fig:splitting_stencils}{{2}{17}{Frozen-field comparisons. Left, Lie and Strang at $h_{\rm req}=0.04$ and Strang at $0.11$, relative to the fine mesh with $320$ steps. Right, the discrepancy from GH9 at the same $\Delta t$ and $h_{\rm req}=0.07$. The Monte Carlo rule holds the $16$ Gaussian draws and their negatives fixed across steps}{figure.caption.23}{}}
+\newlabel{fig:splitting_stencils@cref}{{[figure][2][]2}{[1][17][]17}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{One-dimensional regimes.}{17}{paragraph*.24}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Four interval regimes. The left panel shows the change between successive matched densities, $\|p^n-p^{n-1}\|_{*,1}$. The right panel shows the terminal log-scaling increment, $\|\log s^n-\log s^{n-1}\|_\infty $. Each curve ends at its last computed sweep.}}{18}{figure.caption.25}\protected@file@percent }
+\newlabel{fig:1d_diagnostics}{{3}{18}{Four interval regimes. The left panel shows the change between successive matched densities, $\|p^n-p^{n-1}\|_{*,1}$. The right panel shows the terminal log-scaling increment, $\|\log s^n-\log s^{n-1}\|_\infty $. Each curve ends at its last computed sweep}{figure.caption.25}{}}
+\newlabel{fig:1d_diagnostics@cref}{{[figure][3][]3}{[1][17][]18}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Wall-weighted congestion on the maze.}{18}{paragraph*.27}\protected@file@percent }
+\newlabel{eq:wall-experiment}{{71}{18}{Wall-weighted congestion on the maze}{equation.71}{}}
+\newlabel{eq:wall-experiment@cref}{{[equation][71][]71}{[1][18][]18}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Four-model benchmark. Layer mass is the mean over the $51$ time slices of the damped mass within $0.06$ of a mesh boundary. $J_{\rm  kin}$ is the time-integrated kinetic term alone, and $\bar  q$ is the geometric mean of the last four positive increment ratios.}}{18}{table.caption.28}\protected@file@percent }
+\newlabel{tab:wall-benchmark}{{3}{18}{Four-model benchmark. Layer mass is the mean over the $51$ time slices of the damped mass within $0.06$ of a mesh boundary. $J_{\rm kin}$ is the time-integrated kinetic term alone, and $\bar q$ is the geometric mean of the last four positive increment ratios}{table.caption.28}{}}
+\newlabel{tab:wall-benchmark@cref}{{[table][3][]3}{[1][18][]18}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Space--time density and $14$ reflected trajectories across six $(\kappa ,\gamma )$ settings. All six panels share a grayscale density scale, capped at the largest of the six $99$th percentiles. Open circles mark initial positions and filled triangles mark terminal positions.}}{19}{figure.caption.26}\protected@file@percent }
+\newlabel{fig:1d_extreme}{{4}{19}{Space--time density and $14$ reflected trajectories across six $(\kappa ,\gamma )$ settings. All six panels share a grayscale density scale, capped at the largest of the six $99$th percentiles. Open circles mark initial positions and filled triangles mark terminal positions}{figure.caption.26}{}}
+\newlabel{fig:1d_extreme@cref}{{[figure][4][]4}{[1][18][]19}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Splitting and quadrature for the coupled problem.}{19}{paragraph*.30}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Full bridge comparison for model (ii). The terminal column measures the error against the prescribed target. The reference column compares the computed density at four times.}}{19}{table.caption.31}\protected@file@percent }
+\newlabel{tab:coupled-schemes}{{4}{19}{Full bridge comparison for model (ii). The terminal column measures the error against the prescribed target. The reference column compares the computed density at four times}{table.caption.31}{}}
+\newlabel{tab:coupled-schemes@cref}{{[table][4][]4}{[1][19][]19}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Wall-weighted model at $t=0,0.32,0.66,1$ (top) and convergence histories of all four benchmark models (bottom). The wall panels show the last available sweep.}}{20}{figure.caption.29}\protected@file@percent }
+\newlabel{fig:wall-benchmark}{{5}{20}{Wall-weighted model at $t=0,0.32,0.66,1$ (top) and convergence histories of all four benchmark models (bottom). The wall panels show the last available sweep}{figure.caption.29}{}}
+\newlabel{fig:wall-benchmark@cref}{{[figure][5][]5}{[1][19][]20}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Relaxation parameter.}{21}{paragraph*.32}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Damping sweep for model (ii), with every other solver setting fixed.}}{21}{table.caption.33}\protected@file@percent }
+\newlabel{tab:relaxation}{{5}{21}{Damping sweep for model (ii), with every other solver setting fixed}{table.caption.33}{}}
+\newlabel{tab:relaxation@cref}{{[table][5][]5}{[1][21][]21}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Convergence histories for the five relaxation parameters in Table~\ref {tab:relaxation}.}}{21}{figure.caption.34}\protected@file@percent }
+\newlabel{fig:relaxation}{{6}{21}{Convergence histories for the five relaxation parameters in Table~\ref {tab:relaxation}}{figure.caption.34}{}}
+\newlabel{fig:relaxation@cref}{{[figure][6][]6}{[1][21][]21}{}{}{}}
+\bibstyle{plain}
 \bibdata{references}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Semi-Lagrangian Discretization}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Analysis}{3}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Results}{3}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Appendix}{3}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Existing Results in the Literature}{3}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Useful Tools}{3}{}\protected@file@percent }
-\gdef \@abspage@last{3}
+\bibcite{Achdou2012_MFGPlanningNumerics}{{1}{}{{}}{{}}}
+\bibcite{Backhoff2020_MeanFieldSBTheory}{{2}{}{{}}{{}}}
+\bibcite{Benamou2000_ComputationalFluidMongeKantorovich}{{3}{}{{}}{{}}}
+\bibcite{Benamou2019_EntropyVariationalMFG}{{4}{}{{}}{{}}}
+\bibcite{Benamou2015_IterativeBregman}{{5}{}{{}}{{}}}
+\bibcite{Caluya2021_ReflectedSBPathConstraints}{{6}{}{{}}{{}}}
+\bibcite{Caluya2021_WassersteinProximalNonlinearDrift}{{7}{}{{}}{{}}}
+\bibcite{Calzola2023_SLObliqueBoundary}{{8}{}{{}}{{}}}
+\bibcite{Carlini2015_SLDegenerateMFG}{{9}{}{{}}{{}}}
+\bibcite{Chaintron2022PropagationOfChaosII}{{10}{}{{}}{{}}}
+\bibcite{Chen2024_LargeDevReflectedParticles}{{11}{}{{}}{{}}}
+\bibcite{Chen2016_EntropicHilbertMetric}{{12}{}{{}}{{}}}
+\bibcite{Chen2021_SinkhornMongeSchrodingerBridge}{{13}{}{{}}{{}}}
+\bibcite{Chen2024_DensityControlInteracting}{{14}{}{{}}{{}}}
+\bibcite{Chizat2018_ScalingUnbalancedOT}{{15}{}{{}}{{}}}
+\bibcite{Cuturi2013Sinkhorn}{{16}{}{{}}{{}}}
+\bibcite{DePascale2024_VariationalMultiPopulationMFG}{{17}{}{{}}{{}}}
+\bibcite{Deng2024_ReflectedSBGenerative}{{18}{}{{}}{{}}}
+\bibcite{DiMarino2020_OptimalTransportSinkhornConvergence}{{19}{}{{}}{{}}}
+\bibcite{Eldesoukey2026_GeneralizedSinkhornMFSB}{{20}{}{{}}{{}}}
+\bibcite{Eldesoukey2026_KineticSwarmingSB}{{21}{}{{}}{{}}}
+\bibcite{Eldesoukey2026_SecondOrderPartialMFSB}{{22}{}{{}}{{}}}
+\bibcite{Fischer2014_LargeDevRateEmpiricalMeasures}{{23}{}{{}}{{}}}
+\bibcite{Follmer1988SaintFlour}{{24}{}{{}}{{}}}
+\bibcite{Gentil2017_AnalogyOptimalTransportMinimalEntropy}{{25}{}{{}}{{}}}
+\bibcite{Gueant2012_MFGQuadraticHamiltonian}{{26}{}{{}}{{}}}
+\bibcite{Hernandez2026_OptimalTransportMcKeanVlasov}{{27}{}{{}}{{}}}
+\bibcite{Leonard2012_SchrodingerMongeKantorovich}{{28}{}{{}}{{}}}
+\bibcite{Leonard2014_SurveySchrodingerOT}{{29}{}{{}}{{}}}
+\bibcite{Liu2024_ReflectedSB_PDEOptimization}{{30}{}{{}}{{}}}
+\bibcite{Nutz2021_IntroEntropicOptimalTransport}{{31}{}{{}}{{}}}
+\bibcite{Orrieri2019_VariationalMFGPlanning}{{32}{}{{}}{{}}}
+\bibcite{Otto2001Geometry}{{33}{}{{}}{{}}}
+\bibcite{Rapakoulias2023_DiscreteCovarianceSDP}{{34}{}{{}}{{}}}
+\bibcite{Rapakoulias2025_MeanFieldSBGMM}{{35}{}{{}}{{}}}
+\bibcite{Ren2023_EntropicPathDependentMFG}{{36}{}{{}}{{}}}
+\bibcite{Ringh2022_GraphSinkhornTensor}{{37}{}{{}}{{}}}
+\bibcite{Teter2023ContractionLinearSB}{{38}{}{{}}{{}}}
+\bibcite{Teter2026_HopfColeControlAffineSB}{{39}{}{{}}{{}}}
+\bibcite{Teter2025_ControlAffineGeneralizedBohm}{{40}{}{{}}{{}}}
+\providecommand\NAT@force@numbers{}\NAT@force@numbers
+\gdef \@abspage@last{23}
