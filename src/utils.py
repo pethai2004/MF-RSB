@@ -1,14 +1,11 @@
-import os
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.animation import FuncAnimation, PillowWriter
 from matplotlib.collections import LineCollection
 from matplotlib.patches import Rectangle
 
 
-# One print palette across the manuscript. Reserve near-black for paths and walls.
 DENSITY_CMAP = matplotlib.colors.LinearSegmentedColormap.from_list(
     "density", ["#ffffff", "#dadada", "#aaaaaa", "#747474"])
 CURVE_STYLES = [
@@ -25,12 +22,7 @@ PLOT_STYLE = {
 }
 
 
-def set_bw_style():
-    plt.rcParams.update(PLOT_STYLE)
-
-
 def build_maze_mesh(bounds, circles, rounded_rects, h_min=0.04, h_max=0.06):
-    """Generate a 2D unstructured triangular mesh with circular and rounded-rectangle holes."""
     import gmsh
     gmsh.initialize()
     try:
@@ -138,47 +130,14 @@ def compute_empirical_sw2(particles, nodes, mass, rho_ref, n_angles=32):
     return sliced_w2(particles, np.ones(len(particles)), nodes, mass * rho_ref, n_angles)
 
 
-def compute_diagnostics(mesh, sol, trajs=None, total_hits=None, bl_width=0.06):
-    """Compute summary metrics: kinetic action, boundary mass, contraction rate, and particle consistency."""
-    h = sol["history"]
-    alpha_sq = np.sum(sol["opt_alpha"] ** 2, axis=-1)
-    energy_t = 0.5 * ((alpha_sq * sol["rho"]) @ mesh.mass)
-    j_kin = float(0.5 * sol["dt"] * (energy_t[0] + 2.0 * np.sum(energy_t[1:-1]) + energy_t[-1]))
+def contraction(history):
+    q = [x for x in history["q_n"] if x > 0]
+    return np.exp(np.mean(np.log(q[-4:]))) if q else np.nan
 
-    bl_mask = mesh.d_wall <= bl_width
-    bl_mass = float(np.mean(sol["rho"][:, bl_mask] @ mesh.mass[bl_mask])) if np.any(bl_mask) else 0.0
 
-    q_valid = [q for q in h["q_n"] if not np.isnan(q) and q > 0]
-    q_asymp = float(np.exp(np.mean(np.log(q_valid[-4:])))) if q_valid else np.nan
-
-    out = {
-        "status": sol["status"],
-        "iters": h["n"][-1],
-        "cpu_time": h["cpu_time"][-1],
-        "drho_l1": h["drho_l1"][-1],
-        "q_asymp": q_asymp,
-        "muT_l1": h["muT_l1"][-1],
-        "sw2_T": h["sw2_T"][-1],
-        "err_mass": h["err_mass"][-1],
-        "pe_h": h["pe_h"][-1],
-        "cfl": h["cfl"][-1],
-        "j_kin": j_kin,
-        "bl_mass": bl_mass,
-    }
-
-    if trajs is not None:
-        Nt = trajs.shape[0] - 1
-        check_idx = np.unique(np.linspace(0, Nt, 6, dtype=int))
-        path_sw2 = [
-            compute_empirical_sw2(trajs[k], mesh.nodes, mesh.mass, sol["rho"][k], n_angles=32)
-            for k in check_idx
-        ]
-        out["part_sw2_T"] = compute_empirical_sw2(trajs[-1], mesh.nodes, mesh.mass, sol["muT"], n_angles=32)
-        out["path_sw2_max"] = float(np.max(path_sw2))
-        if total_hits is not None:
-            out["bounces_per_part"] = float(total_hits / trajs.shape[1])
-
-    return out
+def kinetic(mesh, sol):
+    energy = 0.5 * ((np.sum(sol["opt_alpha"] ** 2, axis=-1) * sol["rho"]) @ mesh.mass)
+    return 0.5 * sol["dt"] * (energy[0] + 2.0 * np.sum(energy[1:-1]) + energy[-1])
 
 
 # --- Particle Simulation with Substep Trajectory Tracing ---
@@ -208,13 +167,6 @@ def sample_p1_density(mesh, density, Np, rng):
 
 
 def path_sim(mesh, sol, Np=450, substeps=8, n_trace=15, seed=42, antithetic=True):
-    """
-    8-substep reflected Euler-Maruyama simulation.
-    Returns:
-        trajs       : (Nt+1, Np, 2) macro-step particle positions
-        trace_paths : (Nt*substeps+1, n_trace, 2) fine-resolution paths for trajectory tracing
-        total_hits  : total wall reflection count across all particles
-    """
     rng = np.random.default_rng(seed)
     dt = sol["dt"] / substeps
     diff = np.sqrt(2.0 * sol["kappa"])
@@ -222,19 +174,17 @@ def path_sim(mesh, sol, Np=450, substeps=8, n_trace=15, seed=42, antithetic=True
 
     n_steps = velocity.shape[0] - 1
     n_pairs = Np // 2
-    n_particles = Np
-    trajs = np.empty((n_steps + 1, n_particles, 2), dtype=float)
-    trajs[0] = sample_p1_density(mesh, sol["mu0"], n_particles, rng)
+    trajs = np.empty((n_steps + 1, Np, 2), dtype=float)
+    trajs[0] = sample_p1_density(mesh, sol["mu0"], Np, rng)
 
-    n_trace = min(n_trace, n_particles)
+    n_trace = min(n_trace, Np)
     order_y = np.argsort(trajs[0, :, 1])
-    trace_idx = order_y[np.linspace(0, n_particles - 1, n_trace, dtype=int)]
+    trace_idx = order_y[np.linspace(0, Np - 1, n_trace, dtype=int)]
 
     trace_paths = np.empty((n_steps * substeps + 1, n_trace, 2), dtype=float)
     trace_paths[0] = trajs[0, trace_idx]
 
     total_hits = 0
-    step_ptr = 0
     for k in range(n_steps):
         pos = trajs[k].copy()
         for j in range(substeps):
@@ -248,8 +198,7 @@ def path_sim(mesh, sol, Np=450, substeps=8, n_trace=15, seed=42, antithetic=True
                 inc = rng.standard_normal((Np, 2))
             pos, hits = mesh.reflect_step(pos, pos + dt * vp + diff * np.sqrt(dt) * inc)
             total_hits += hits
-            step_ptr += 1
-            trace_paths[step_ptr] = pos[trace_idx]
+            trace_paths[k * substeps + j + 1] = pos[trace_idx]
         trajs[k + 1] = pos
 
     return trajs, trace_paths, total_hits
@@ -257,205 +206,49 @@ def path_sim(mesh, sol, Np=450, substeps=8, n_trace=15, seed=42, antithetic=True
 
 # --- Publication Plots (B&W Zebra Obstacles + Mesh + Separate 2x2 Density & Particle Figures) ---
 
-def _style_spatial_ax(ax, mesh):
-    """Render zebra-hatched obstacle cutouts, white fluid base, crisp walls, and no axis ticks."""
-    if mesh.bounds is not None:
-        xmin, xmax, ymin, ymax = mesh.bounds
-    else:
-        xmin, xmax = float(mesh.nodes[:, 0].min()), float(mesh.nodes[:, 0].max())
-        ymin, ymax = float(mesh.nodes[:, 1].min()), float(mesh.nodes[:, 1].max())
-
-    ax.add_patch(
-        Rectangle(
-            (xmin, ymin), xmax - xmin, ymax - ymin,
-            facecolor="white", edgecolor="#000000", hatch="//////", linewidth=0.0, zorder=0
-        )
-    )
-    ax.tripcolor(
-        mesh.tri, np.zeros(mesh.M), shading="flat",
-        cmap="Greys", vmin=0.0, vmax=1.0, zorder=1
-    )
-    ax.add_collection(
-        LineCollection(mesh.nodes[mesh.bc_edges], colors="black", linewidths=0.85, zorder=5)
-    )
-
-    ax.triplot(mesh.tri, color="#555555", lw=0.25, alpha=0.30, zorder=2.5)
-    ax.set_xlim(xmin, xmax)
-    ax.set_ylim(ymin, ymax)
-    ax.set_aspect("equal")
-    ax.set_xticks([])
-    ax.set_yticks([])
-    ax.set_xlabel("")
-    ax.set_ylabel("")
-
-
-def save_density_snapshot2d(mesh, sol, save_path="assets/density_2x2.png", title=None):
-    """2x2 snapshot of PDE density evolution with mesh triangles and zebra obstacles."""
-    set_bw_style()
-    os.makedirs(os.path.dirname(save_path) or ".", exist_ok=True)
-    rho, dt, Nt = sol["rho"], sol["dt"], len(sol["rho"]) - 1
-    vmax = float(np.percentile(rho, 99.0))
-    snap_idx = np.linspace(0, Nt, 4, dtype=int)
-
-    fig, axes = plt.subplots(2, 2, figsize=(8.2, 3.8), constrained_layout=True)
-    if title:
-        fig.suptitle(title, fontsize=11, fontweight="bold")
-
-    for ax, k in zip(axes.ravel(), snap_idx):
-        _style_spatial_ax(ax, mesh)
-        tpc = ax.tripcolor(
-            mesh.tri, rho[k], shading="gouraud", cmap=DENSITY_CMAP, vmin=0.0, vmax=vmax, zorder=2
-        )
-        ax.set_title(rf"$t = {k * dt:.2f}$", pad=4)
-
-    cbar = fig.colorbar(tpc, ax=axes.ravel().tolist(), fraction=0.022, pad=0.02)
-    cbar.set_label(r"$\rho(t,x)$")
-    cbar.outline.set_edgecolor("black")
-    fig.savefig(save_path, dpi=240)
-    plt.close(fig)
+def snapshots(mesh, sol, density, particles, paths, prefix, title=None, tail=0.45):
+    nt = len(density) - 1
+    substeps = (len(paths) - 1) // nt
+    tail_len = max(1, int(tail * nt * substeps))
+    vmax = float(np.percentile(density, 99))
+    xmin, xmax, ymin, ymax = mesh.bounds
+    for kind in ("density", "particles"):
+        fig, axes = plt.subplots(2, 2, figsize=(8.2, 3.8), constrained_layout=True)
+        if title:
+            fig.suptitle(title, fontsize=11, fontweight="bold")
+        for ax, k in zip(axes.flat, np.linspace(0, nt, 4, dtype=int)):
+            ax.add_patch(Rectangle((xmin, ymin), xmax-xmin, ymax-ymin, facecolor="white",
+                                   edgecolor="black", hatch="//////", linewidth=0, zorder=0))
+            ax.tripcolor(mesh.tri, np.zeros(mesh.M), shading="flat", cmap="Greys", vmin=0, vmax=1, zorder=1)
+            ax.add_collection(LineCollection(mesh.nodes[mesh.bc_edges], colors="black", linewidths=0.85, zorder=5))
+            ax.triplot(mesh.tri, color="#555555", lw=0.25, alpha=0.30, zorder=2.5)
+            ax.set_xlim(xmin, xmax)
+            ax.set_ylim(ymin, ymax)
+            ax.set_aspect("equal")
+            ax.set_xticks([])
+            ax.set_yticks([])
+            ax.set_xlabel("")
+            ax.set_ylabel("")
+            if kind == "density":
+                field = ax.tripcolor(mesh.tri, density[k], shading="gouraud", cmap=DENSITY_CMAP,
+                                     vmin=0, vmax=vmax, zorder=2)
+            else:
+                ax.scatter(*particles[k].T, c="#111111", s=3.5, alpha=0.42, linewidths=0, zorder=3)
+                end = k * substeps
+                for seg in paths[max(0, end-tail_len):end+1].transpose(1, 0, 2):
+                    if len(seg) > 1:
+                        ax.plot(*seg.T, color="black", lw=0.35, alpha=0.78, zorder=4)
+                    ax.scatter(*seg[-1], c="black", edgecolors="white", linewidths=0.3, s=8, zorder=6)
+            ax.set_title(rf"$t = {k * sol['dt']:.2f}$", pad=4)
+        if kind == "density":
+            bar = fig.colorbar(field, ax=list(axes.flat), fraction=0.022, pad=0.02)
+            bar.set_label(r"$\rho(t,x)$")
+            bar.outline.set_edgecolor("black")
+        fig.savefig(str(prefix).format(kind), dpi=240)
+        plt.close(fig)
 
 
-def save_particle_snapshot2d(
-    mesh,
-    sol,
-    X_traj,
-    trace_paths=None,
-    save_path="assets/particles_2x2.png",
-    tail_frac=0.45,
-    title=None,
-):
-    """2x2 snapshot of controlled SDE particles, thin trajectory traces, mesh, and zebra obstacles."""
-    set_bw_style()
-    os.makedirs(os.path.dirname(save_path) or ".", exist_ok=True)
-    dt, Nt = sol["dt"], len(sol["rho"]) - 1
-    snap_idx = np.linspace(0, Nt, 4, dtype=int)
-
-    fig, axes = plt.subplots(2, 2, figsize=(8.2, 3.8), constrained_layout=True)
-    if title:
-        fig.suptitle(title, fontsize=11, fontweight="bold")
-
-    substeps = (trace_paths.shape[0] - 1) // Nt if trace_paths is not None else 1
-    tail_len = max(1, int(tail_frac * Nt * substeps))
-
-    for ax, k in zip(axes.ravel(), snap_idx):
-        _style_spatial_ax(ax, mesh)
-
-        ax.scatter(
-            X_traj[k, :, 0], X_traj[k, :, 1],
-            c="#111111", s=3.5, alpha=0.42, linewidths=0, zorder=3
-        )
-
-        if trace_paths is not None:
-            end_s = k * substeps
-            start_s = max(0, end_s - tail_len)
-            for j in range(trace_paths.shape[1]):
-                seg = trace_paths[start_s : end_s + 1, j]
-                if len(seg) > 1:
-                    ax.plot(seg[:, 0], seg[:, 1], color="#000000", lw=0.35, alpha=0.78, zorder=4)
-                ax.scatter(
-                    seg[-1, 0], seg[-1, 1],
-                    c="#000000", edgecolors="white", linewidths=0.3, s=8, zorder=6
-                )
-
-        ax.set_title(rf"$t = {k * dt:.2f}$", pad=4)
-
-    fig.savefig(save_path, dpi=240)
-    plt.close(fig)
-
-
-def save_density_animation2d(mesh, sol, save_path="assets/density_2d.gif", fps=12, title=None):
-    """Animated GIF of PDE density evolution with mesh triangles and zebra obstacles."""
-    set_bw_style()
-    os.makedirs(os.path.dirname(save_path) or ".", exist_ok=True)
-    rho, dt, Nt = sol["rho"], sol["dt"], len(sol["rho"]) - 1
-    vmax = float(np.percentile(rho, 99.0))
-
-    fig, ax = plt.subplots(figsize=(7.2, 3.0), constrained_layout=True)
-    _style_spatial_ax(ax, mesh)
-    tpc = ax.tripcolor(mesh.tri, rho[0], shading="gouraud", cmap=DENSITY_CMAP, vmin=0.0, vmax=vmax, zorder=2)
-
-    cbar = fig.colorbar(tpc, ax=ax, fraction=0.028, pad=0.02)
-    cbar.set_label(r"$\rho(t,x)$")
-    cbar.outline.set_edgecolor("black")
-
-    prefix = f"{title} | " if title else ""
-    ax.set_title(f"{prefix}$t = 0.00$")
-
-    def update(k):
-        tpc.set_array(rho[k])
-        ax.set_title(f"{prefix}$t = {k * dt:.2f}$")
-        return (tpc,)
-
-    FuncAnimation(fig, update, frames=Nt + 1, interval=int(1000 / fps), blit=False).save(
-        save_path, writer=PillowWriter(fps=fps)
-    )
-    plt.close(fig)
-
-
-def save_particle_animation2d(
-    mesh,
-    sol,
-    X_traj,
-    trace_paths=None,
-    save_path="assets/particles_2d.gif",
-    fps=12,
-    tail_frac=0.30,
-    title=None,
-):
-    """Animated GIF of SDE particles with thin trajectory traces, mesh triangles, and zebra obstacles."""
-    set_bw_style()
-    os.makedirs(os.path.dirname(save_path) or ".", exist_ok=True)
-    dt, Nt = sol["dt"], len(sol["rho"]) - 1
-
-    fig, ax = plt.subplots(figsize=(7.2, 3.0), constrained_layout=True)
-    _style_spatial_ax(ax, mesh)
-
-    scat_cloud = ax.scatter(
-        X_traj[0, :, 0], X_traj[0, :, 1],
-        c="#111111", s=4.0, alpha=0.45, linewidths=0, zorder=3
-    )
-
-    lines, head_scat = [], None
-    substeps = (trace_paths.shape[0] - 1) // Nt if trace_paths is not None else 1
-    tail_len = max(1, int(tail_frac * Nt * substeps))
-    if trace_paths is not None:
-        lines = [
-            ax.plot([], [], color="#000000", lw=0.38, alpha=0.80, zorder=4)[0]
-            for _ in range(trace_paths.shape[1])
-        ]
-        head_scat = ax.scatter(
-            trace_paths[0, :, 0], trace_paths[0, :, 1],
-            c="#000000", edgecolors="white", linewidths=0.3, s=9, zorder=6
-        )
-
-    prefix = f"{title} | " if title else ""
-    ax.set_title(f"{prefix}$t = 0.00$")
-
-    def update(k):
-        scat_cloud.set_offsets(X_traj[k])
-        artists = [scat_cloud]
-        if trace_paths is not None:
-            end_s = k * substeps
-            start_s = max(0, end_s - tail_len)
-            for j, line in enumerate(lines):
-                seg = trace_paths[start_s : end_s + 1, j]
-                line.set_data(seg[:, 0], seg[:, 1])
-            head_scat.set_offsets(trace_paths[end_s])
-            artists.extend(lines)
-            artists.append(head_scat)
-        ax.set_title(f"{prefix}$t = {k * dt:.2f}$")
-        return artists
-
-    FuncAnimation(fig, update, frames=Nt + 1, interval=int(1000 / fps), blit=False).save(
-        save_path, writer=PillowWriter(fps=fps)
-    )
-    plt.close(fig)
-
-
-def save_convergence_plot(histories_dict, save_path="assets/convergence_bw.png"):
-    """Pure B&W multi-curve convergence diagnostic plot."""
-    set_bw_style()
-    os.makedirs(os.path.dirname(save_path) or ".", exist_ok=True)
+def save_convergence_plot(histories_dict, save_path):
 
     fig, axes = plt.subplots(1, 3, figsize=(11.0, 3.3), constrained_layout=True)
     panels = [
@@ -481,197 +274,4 @@ def save_convergence_plot(histories_dict, save_path="assets/convergence_bw.png")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside lower center", ncols=min(5, len(labels)), fontsize=9)
     fig.savefig(save_path, dpi=240)
-    plt.close(fig)
-
-
-def save_bw_curve_plot(x, series_dict, xlabel, ylabel, title, save_path, logx=False, logy=True):
-    """Generic pure B&W line/log plot for EOC, quadrature, splitting, or theta ablations."""
-    set_bw_style()
-    os.makedirs(os.path.dirname(save_path) or ".", exist_ok=True)
-
-    fig, ax = plt.subplots(figsize=(5.2, 3.6), constrained_layout=True)
-    for i, (label, vals) in enumerate(series_dict.items()):
-        color, line, marker = CURVE_STYLES[i % len(CURVE_STYLES)]
-        plot_fn = (
-            ax.loglog if (logx and logy)
-            else ax.semilogx if logx
-            else ax.semilogy if logy
-            else ax.plot
-        )
-        plot_fn(
-            x, vals,
-            color=color, linestyle=line, marker=marker,
-            markerfacecolor="white", markersize=5.0, lw=1.3, label=label,
-        )
-
-    ax.set(xlabel=xlabel, ylabel=ylabel, title=title)
-    ax.grid(True, which="both")
-    ax.legend(fontsize=8.5)
-    fig.savefig(save_path, dpi=240)
-    plt.close(fig)
-
-
-def plot_fixed_point(sol, save_path, title=None):
-    """Plot 2x2 fixed-point convergence diagnostics for Picard--Sinkhorn."""
-    set_bw_style()
-    hist = sol.get("history", [])
-    if not hist:
-        raise ValueError("Solution dictionary contains an empty history list.")
-
-    ns = hist["n"]
-    fig, axs = plt.subplots(2, 2, figsize=(8.6, 5.4), layout="constrained")
-
-    # Density updates and the actual stopping residual
-    axs[0, 0].semilogy(
-        ns,
-        np.maximum(hist["drho_l1"], 1e-16),
-        "-o",
-        markevery=max(1, len(ns) // 8),
-        ms=4,
-        lw=1.1,
-        color="#111111",
-        label=r"$\|\rho^n - \rho^{n-1}\|_{L^1}$",
-    )
-    axs[0, 0].semilogy(
-        ns,
-        np.maximum(hist["drho_raw_l1"], 1e-16),
-        "--s",
-        markevery=max(1, len(ns) // 8),
-        ms=4,
-        lw=1.1,
-        color="#505050",
-        label=r"$\|\Delta \rho_{\mathrm{raw}}^n\|_{L^1}$",
-    )
-    axs[0, 0].semilogy(ns, np.maximum(hist["fixed_res"], 1e-16),
-                       ls="-.", marker="^", ms=3, markevery=max(1, len(ns)//8),
-                       label=r"$\|p^n-\rho^{n-1}\|_{L^1}$")
-    axs[0, 0].set(
-        title="(a) Density increments",
-        xlabel="Iteration $n$",
-        ylabel=r"$L^1$ Residual",
-    )
-    axs[0, 0].legend(frameon=False, fontsize=7.5)
-    axs[0, 0].grid(True, which="both", ls=":", alpha=0.5)
-
-    # (b) Marginal & normalization fidelity
-    axs[0, 1].semilogy(
-        ns,
-        np.maximum(hist["mu0_l1"], 1e-16),
-        "-o",
-        markevery=max(1, len(ns) // 8),
-        ms=4,
-        lw=1.1,
-        color="#111111",
-        label=r"$\|p_0^n - \mu_{\mathrm{init}}\|_{L^1}$",
-    )
-    axs[0, 1].semilogy(
-        ns,
-        np.maximum(hist["muT_l1"], 1e-16),
-        "--s",
-        markevery=max(1, len(ns) // 8),
-        ms=4,
-        lw=1.1,
-        color="#4a4a4a",
-        label=r"$\|p_T^n - \mu_{\mathrm{targ}}\|_{L^1}$",
-    )
-    axs[0, 1].semilogy(
-        ns,
-        np.maximum(hist["logz_max"], 1e-16),
-        ":d",
-        markevery=max(1, len(ns) // 8),
-        ms=4,
-        lw=1.1,
-        color="#666666",
-        label=r"$\max_k |\log Z_k|$",
-    )
-    axs[0, 1].set(
-        title="(b) Endpoint and pair-mass errors",
-        xlabel="Iteration $n$",
-        ylabel="Defect",
-    )
-    axs[0, 1].legend(frameon=False, fontsize=7.5)
-    axs[0, 1].grid(True, which="both", ls=":", alpha=0.5)
-
-    # (c) Relative terminal mismatch
-    axs[1, 0].semilogy(
-        ns,
-        np.maximum(hist["dfT_inf"], 1e-16),
-        ":s",
-        markevery=max(1, len(ns) // 8),
-        ms=4,
-        lw=1.1,
-        color="#222222",
-        label=r"$\|\Delta f_T^n\|_{L^\infty}$",
-    )
-    axs[1, 0].set(
-        title="(c) Terminal scaling update",
-        xlabel="Iteration $n$",
-        ylabel=r"$L^\infty$ Norm",
-    )
-    axs[1, 0].legend(frameon=False, fontsize=7.5)
-    axs[1, 0].grid(True, which="both", ls=":", alpha=0.5)
-
-    # (d) Terminal sliced distance
-    ax_w2 = axs[1, 1]
-    ax_w2.semilogy(
-        ns,
-        np.maximum(hist["sw2_T"], 1e-16),
-        "-o",
-        markevery=max(1, len(ns) // 8),
-        ms=4,
-        lw=1.1,
-        color="#111111",
-        label=r"$\mathrm{SW}_2(\rho_T^{\mathrm{pair}}, \mu_{\mathrm{targ}})$",
-    )
-    ax_w2.set(
-        title="(d) Terminal sliced $W_2$",
-        xlabel="Iteration $n$",
-        ylabel=r"$\mathrm{SW}_2(\rho_T^{\mathrm{pair}}, \mu_{\mathrm{targ}})$",
-    )
-    ax_w2.grid(True, which="both", ls=":", alpha=0.5)
-
-    ax_w2.legend(frameon=False, fontsize=7.5)
-
-    if title is not None:
-        fig.suptitle(title, fontsize=10)
-
-    fig.savefig(save_path, dpi=240, bbox_inches="tight")
-    plt.close(fig)
-
-
-def save_snapshot2d(mesh, sol, save_path, X_traj=None, n_shots=6):
-    set_bw_style()
-    ks = np.linspace(0, len(sol["p"]) - 1, n_shots, dtype=int)
-    fig, axs = plt.subplots(3, 2, figsize=(8.5, 5.2), layout="constrained", sharex=True, sharey=True)
-    vmax = float(np.percentile(sol["p"], 99.5))
-
-    for ax, k in zip(axs.flat, ks):
-        _style_spatial_ax(ax, mesh)
-        if X_traj is None:
-            artist = ax.tripcolor(
-                mesh.tri,
-                sol["p"][k],
-                shading="gouraud",
-                cmap=DENSITY_CMAP,
-                vmin=0.0,
-                vmax=vmax, zorder=2,
-            )
-        else:
-            ax.scatter(
-                *X_traj[k, :: max(1, X_traj.shape[1] // 400)].T,
-                s=1.8,
-                color="#111111",
-                alpha=0.35,
-                 zorder=3,
-            )
-            for j in range(min(8, X_traj.shape[1])):
-                ax.plot(*X_traj[: k + 1, j].T, lw=0.75, color="black", alpha=0.80, zorder=4)
-                ax.scatter(*X_traj[k, j], s=7, color="black", edgecolors="white", linewidths=0.3, zorder=6)
-        ax.tricontour(mesh.tri, sol["muT"], levels=[0.25 * sol["muT"].max()],
-                      colors="#444444", linewidths=0.65, linestyles="--", zorder=5)
-        ax.set_title(f"$t = {k * sol['dt']:.2f}$")
-
-    if X_traj is None:
-        fig.colorbar(artist, ax=axs, label=r"$\rho(t, x)$", shrink=0.75, pad=0.02)
-    fig.savefig(save_path, dpi=240, bbox_inches="tight")
     plt.close(fig)

@@ -365,10 +365,7 @@ tri = 3 #  [TODO : remove this global??]
 
 
 
-
-
 class Mesh:
-    """Unstructured 2D P1 finite element mesh with exact ray-segment boundary reflection."""
 
     def __init__(self, nodes, elements, bounds=None):
         self.nodes = np.asarray(nodes, dtype=float)
@@ -379,8 +376,7 @@ class Mesh:
         if len(np.unique(self.elements)) < self.N:
             raise ValueError("Mesh contains unreferenced nodes.")
 
-        # Element Jacobians, areas, and P1 basis gradients
-        xe = self.nodes[self.elements]  # (M, 3, 2)
+        xe = self.nodes[self.elements]
         J = np.stack((xe[:, 1] - xe[:, 0], xe[:, 2] - xe[:, 0]), axis=-1)
         detJ = np.linalg.det(J)
         if np.any(np.abs(detJ) < 1e-14):
@@ -389,20 +385,16 @@ class Mesh:
         self.area = 0.5 * np.abs(detJ)
         self.invJ = np.linalg.inv(J)
         nxa, nxb = self.invJ[:, 0, :], self.invJ[:, 1, :]
-        self.basis_grad = np.stack([-(nxa + nxb), nxa, nxb], axis=1)  # (M, 3, 2)
+        self.basis_grad = np.stack([-(nxa + nxb), nxa, nxb], axis=1)
 
-        # Lumped mass matrix M_lump = diag(m_i) and local mesh size h_i
         self.mass = np.bincount(
             self.elements.ravel(), weights=np.repeat(self.area / 3.0, 3), minlength=self.N
         )
         self.lgm = np.log(self.mass)
-        # Element diameter and mean adjacent diameter at each vertex.
         diameter = np.max(np.linalg.norm(xe - np.roll(xe, 1, axis=1), axis=2), axis=1)
         self.h_max = float(diameter.max())
-        self.node_h = np.bincount(self.elements.ravel(), weights=np.repeat(diameter, 3))
-        self.node_h /= np.bincount(self.elements.ravel())
 
-        # Recovered nodal gradient operators: (D_l)_{ij} = m_i^{-1} \int \beta_i \partial_{x_l}\beta_j dx
+
         rows = np.repeat(self.elements, 3, axis=1).ravel()
         cols = np.tile(self.elements, (1, 3)).ravel()
         wg = (self.area[:, None, None] / 3.0) * self.basis_grad
@@ -415,11 +407,9 @@ class Mesh:
             shape=(self.N, self.N),
         )
 
-        # Triangulation point-locator
         self.tri = mtri.Triangulation(self.nodes[:, 0], self.nodes[:, 1], self.elements)
         self.finder = self.tri.get_trifinder()
 
-        # Extract exterior & obstacle boundary edges (degree-1 edges) and outward normals
         all_edges = np.sort(
             np.vstack([self.elements[:, [0, 1]], self.elements[:, [1, 2]], self.elements[:, [2, 0]]]),
             axis=1,
@@ -447,8 +437,6 @@ class Mesh:
         self.wall_tree = cKDTree(self.wall_mid, balanced_tree=True)
         self.wall_radius = 0.5 * float(np.linalg.norm(self.wall_e, axis=1).max())
 
-        # The nearest midpoint supplies an upper bound on the segment distance.
-        # Every closer segment has a midpoint within that bound plus its half length.
         dist, _ = self.wall_tree.query(self.nodes)
         nearby = self.wall_tree.query_ball_point(self.nodes, dist + self.wall_radius + 1e-12)
         i = np.repeat(np.arange(self.N), [len(w) for w in nearby])
@@ -460,13 +448,11 @@ class Mesh:
                                                      - t[:, None] * self.wall_e[j], axis=1))
 
     def grad(self, f):
-        """Nodal P1 gradient for shape (N,) or (Nt+1, N)."""
         if f.ndim == 1:
             return np.column_stack([self.Dx @ f, self.Dy @ f])
         return np.stack([(self.Dx @ f.T).T, (self.Dy @ f.T).T], axis=-1)
 
     def interp(self, pts):
-        """Barycentric P1 weights for points pts of shape (P, 2)."""
         e = self.finder(pts[:, 0], pts[:, 1])
         enodes = np.zeros((len(pts), 3), dtype=int)
         betas = np.zeros((len(pts), 3), dtype=float)
@@ -499,7 +485,6 @@ class Mesh:
         return enodes, betas
 
     def reflect_step(self, start, proposal, max_bounces=8):
-        """Exact multi-bounce ray-segment normal reflection from `start` to `proposal`."""
         pos = np.asarray(start, dtype=float).copy()
         disp = np.asarray(proposal, dtype=float) - pos
         hits = 0
@@ -567,7 +552,6 @@ class Mesh:
 
 
 class Mesh1D:
-    """Uniform P1 grids on one or more disjoint reflecting intervals."""
     def __init__(self, nodes_per_interval=181, intervals=((-1.0, 1.0),)):
         x = [np.linspace(a, b, nodes_per_interval) for a, b in intervals]
         self.nodes = np.concatenate(x)[:, None]
@@ -596,7 +580,6 @@ class Mesh1D:
 
 
 def get_quadrature(spec="gh9", ns=32, seed=555):
-    """2D moment-matching diffusion quadrature stencils."""
     if spec == "axial4":
         pts = np.sqrt(2.0) * np.array([[1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]])
         w = np.full(4, 0.25)
@@ -621,7 +604,6 @@ def get_quadrature(spec="gh9", ns=32, seed=555):
 
 
 def build_stencil(mesh, b_k, dt, kappa, spec="gh9", ns=32, seed=555):
-    """Assemble sparse row-stochastic Semi-Lagrangian transition operator Pi_k."""
     if isinstance(mesh, Mesh1D):
         if spec not in ("gh9", "gh3"):
             raise ValueError("The interval experiments use the three-point Gaussian rule.")
@@ -641,7 +623,6 @@ def build_stencil(mesh, b_k, dt, kappa, spec="gh9", ns=32, seed=555):
         pts, ws = get_quadrature(spec, ns, seed)
         displacement = dt * b_k[None] + np.sqrt(2.0 * kappa * dt) * pts[:, None]
         xp = mesh.nodes[None] + displacement
-        # The ball of radius d_wall around a vertex lies inside the domain.
         can_hit = np.sum(displacement**2, axis=-1) >= (mesh.d_wall[None] - 1e-12).clip(0)**2
         q, i = np.nonzero(can_hit)
         if len(i):
@@ -660,21 +641,16 @@ def build_stencil(mesh, b_k, dt, kappa, spec="gh9", ns=32, seed=555):
     dst = P.indices.copy()
     lgw = np.log(P.data)
     row_err = float(np.max(np.abs(np.asarray(P.sum(axis=1)).ravel() - 1.0)))
-    nnz_ratio = float(P.nnz / (mesh.N ** 2))
-    return {"src": src, "dst": dst, "lgw": lgw, "row_err": row_err, "nnz_ratio": nnz_ratio}
+    return {"src": src, "dst": dst, "lgw": lgw, "row_err": row_err}
 
 
 def feyn_bwd(op, logv):
-    """Log-domain backward propagation: log(Pi_k @ exp(logv))."""
     out = np.full(len(logv), -np.inf)
     np.logaddexp.at(out, op["src"], op["lgw"] + logv[op["dst"]])
     return out
 
 
 def feyn_fwd(op, logv, lgm):
-    """Log-domain lumped-mass adjoint propagation: log(M^{-1} Pi_k^T M @ exp(logv))."""
     out = np.full(len(logv), -np.inf)
     np.logaddexp.at(out, op["dst"], op["lgw"] + logv[op["src"]] + lgm[op["src"]])
     return out - lgm
-    
-    

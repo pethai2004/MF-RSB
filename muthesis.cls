@@ -621,7 +621,7 @@
 \else
 	%\titlepage
 	\newpage
-	\addcontentsline{toc}{chapter}{ABSTRACT (ENGLISH)}
+	\phantomsection\addcontentsline{toc}{chapter}{ABSTRACT (ENGLISH)}
 	\@abstractbox
       	%\null\vfil
 	\parindent = 8 ex
