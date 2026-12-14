@@ -1,8 +1,13 @@
 \documentclass[11pt]{beamer}
-
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\usefonttheme{serif}
 \usepackage[T1]{fontenc}
-\usepackage{animate}
-
+\usepackage{amsmath,amssymb,graphicx,booktabs,tikz}
+% Choose ONE text/math pairing. Comment the active line before switching.
+\usepackage{mathpazo}               % Palatino text and matching math
+% \usepackage{newtxtext,newtxmath}  % Times-style text and math
+% \usepackage{lmodern}             % Latin Modern text and math
 \usepackage{lmodern,amsmath,amssymb,graphicx,booktabs,tikz}
 \usetikzlibrary{positioning,arrows.meta}
 \usetheme{default}
@@ -16,23 +21,28 @@
 \setbeamertemplate{itemize item}{\small$\bullet$}
 \setbeamertemplate{itemize subitem}{\scriptsize$\circ$}
 \setbeamersize{text margin left=8mm,text margin right=8mm}
-\setbeamertemplate{footline}{\hfill\scriptsize Pethai N.\quad|\quad ICAM 448\quad|\quad\insertframenumber\hspace{5mm}\vspace{2mm}}
-\setlength{\abovedisplayskip}{6pt}
-\setlength{\belowdisplayskip}{6pt}
-\newcommand{\Ph}{\widehat\Phi}
+\setbeamertemplate{footline}{%
+  \hfill\scriptsize Owan\quad|\quad ICAM 448\quad|%
+  \quad\insertframenumber\hspace{5mm}\vspace{2mm}}
+
+\newcommand{\bv}[1]{\boldsymbol{#1}}
+\newcommand{\Ph}{\widehat{\Phi}}
 \newcommand{\dd}{\,\mathrm d}
-\newcommand{\norm}[1]{\lVert#1\rVert}
-\newcommand{\src}[1]{\par\vfill{\scriptsize #1}}
 
-
-\title{Density-Penalizing Mean-Field\\Reflected Schr\"odinger Bridge (MFR-SB)}
+\title{Density-Penalizing Mean-Field\\
+       Reflected Schr\"odinger Bridge (MFR-SB)}
 \subtitle{A numerical approach}
-\author{Pethai N. (Nickname: Owan)\small Student ID: 6680739}
-\institute{Advisor: Prof. Chatchawan P.\\Course: ICAM 448 (Research II)}
+\author{Pethai Napanaruemit ``Owan''\\
+        {\small Student ID: 6680739}}
+\institute{Advisor: Asst. Prof. Chatchawan Panraksa\\
+           Course: ICAM 448 (Research II)}
 \date{11 December 2026}
 
 
+
 \begin{document}
+
+\input{src/results/manuscript_tables.tex}
 
 % 1: Front. 20 seconds.
 \begin{frame}[plain]
@@ -40,27 +50,631 @@
 \end{frame}
 
 
-\begin{frame}{what is SB? (1)}
+
+
+\begin{frame}{Intro}
+
+
 
     \begin{itemize}
-        \item a;lskdjf
+        \item (Schrodinger 1931): You observe gas at initial distribution $\mu _{0}$ then see it again at final $\mu _{T}$. You have some sense of its "natural path tendency", you are asked to find the time-evolution wrt. these constraints $\mu _{0} ,\mu _{T}$.
+        \item Find $\mathbb{P}$ \textbf{minimizing} \textit{relative entropy }
+        \begin{equation} \label {eq:entropy}
+        \mathrm{H}(\mathbb{P} \parallel \mathbb{Q}) \ \ \ \ \ \ \ \ \text{s.t.} \ \mathbb{P}_{0} =\mu _{0} ,\ \ \ \ \mathbb{P}_{T} =\mu _{T}
+        \end{equation}
+
+        \vspace{1em}
+
+        \item ~\eqref{eq:entropy} same as \underline{minimize quadratic "energy"}\begin{equation}
+        J( \alpha ,\rho ) =\int _{[ 0,T] \times \mathbb{R}}| \alpha | ^{2} \rho  dx dt
+        \end{equation}
     \end{itemize}
 
 
 
 
-
 \end{frame}
 
-\begin{frame}{What is SB? (2)}
+
+\begin{frame}
   \centering
   \includegraphics[
-    width=0.8\linewidth,
-    height=0.74\textheight,
+    width=1\linewidth,
+    height=1\textheight,
     keepaspectratio
   ]{src/figures/interval_transport.png}
 \end{frame}
 
 
+
+
+\begin{frame}{SB on eight paths}
+Take $\mathcal{T} =\{0,1,2\}$ and two states $\{H,T\}$.
+Suppose
+\[
+  \mathbb Q(\omega)=1/8,\qquad
+  \bv\mu_0=(1/2,1/2)^\top,\qquad
+  \bv\mu_2=(1/3,2/3)^\top .
+\]
+Write $p_\omega=\mathbb P(\omega)$. The objective is
+\[
+\begin{aligned} \mathrm{H} (\mathbb{P} \parallel \mathbb{Q} ) =
+ &p_{HHH}\log(8p_{HHH})+p_{HHT}\log(8p_{HHT})\\
++{}&p_{HTH}\log(8p_{HTH})+p_{HTT}\log(8p_{HTT})\\
++{}&p_{THH}\log(8p_{THH})+p_{THT}\log(8p_{THT})\\
++{}&p_{TTH}\log(8p_{TTH})+p_{TTT}\log(8p_{TTT}).
+\end{aligned}
+\]
+How do we choose the probability of each path while fitting both
+endpoint distributions?
+\end{frame}
+
+
+
+\begin{frame}{SB on infinitely many path }
+
+    \begin{equation}
+        \boxed{\mathrm{H}(\mathbb{P} \parallel \Gamma _{\mathbb{P}})}\rightarrow \text{SOC}\rightarrow \textcolor[rgb]{1,0,0}{\underbrace{\boxed{\text{forward-backward PDEs}}}_{\textcolor[rgb]{0.96,0.02,0.02}{\text{concern this part}}}}
+    \end{equation}
+
+    \vspace{2em}
+    We solve PDEs instead of optimize on infinite space where $\mathbb{P}$ lives
+\end{frame}
+
+\begin{frame}{Summary of the projects}
+
+
+
+    \begin{itemize}
+    \item \textbf{Contributions}
+        \begin{itemize}
+        \item Formulate density-penalized MFR-SB + \ optimality systems. 
+        \item The Picard-Sinkhorn recursions are then used to resolve the density-dependent and nonlinearity
+        \item Semi-lagrangian discretization, with Strang splitting for time particle are used. 
+        \item Numerical example on 1 and 2 on rectangular with interior obstracles. Empirical contraction ratio are given.
+        \end{itemize}
+
+    \vspace{1em}
+    \item \textbf{Scope}
+        \begin{itemize}
+        \item Constant diffusion $\sigma =\sqrt{2\kappa }$ to avoid degenerate case (for simplicity take $\sigma \equiv 1$ in this presentation)
+        \item Formal theoretical convergence analysis of the given fixed-point scheme is\underline{ not given.}
+        \end{itemize}
+    \end{itemize}
+
+
+\end{frame}
+
+
+
+
+
+\begin{frame}{\textit{"Small deterministic binary forces plus individual noise”}}
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=0.5\linewidth, 
+        height=0.5\textheight, 
+        keepaspectratio
+    ]{Gemini_Generated.jpeg}
+    \caption{Large $N$ number of birds}
+\end{figure}
+
+
+
+    \begin{itemize}
+
+        \item each bird $i$ contributes to average, but the average contribute to each bird $i$ flying
+        \item What is the "optimal" (least energy expenditure) to redistribute birds from its initial to target distributions, on restricted domain with obstracle.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Why?}
+
+    \begin{itemize}
+        \item Modeling capability choice (nonlinearity or intrinsic push at $\partial U$ + some control over density evolution
+    \end{itemize}
+\end{frame}
+
+
+
+
+
+
+
+\begin{frame}{Problem formulation (SOC)}
+
+
+
+\begin{itemize}
+    \item Minimize:
+    \begin{equation}
+        \int_{0}^{T} \int_{U} \left[ \underbrace{|\alpha_{t}|^{2}}_{\text{energy (KL)}} + \underbrace{c(x, \rho_{t})}_{\text{density penalty}} \right] \rho \, dx \, dt
+    \end{equation}
+    
+    \item Subject to the controlled dynamics:
+    \begin{equation} \label{eq:controlled_sde}
+        dX_{t} = \left[ \underbrace{b(t, x, \rho_{t})}_{\text{drift } = \, b[\rho]} + \alpha_{t} \right] dt + \underbrace{dW_{t}}_{\text{noise}} - \underbrace{dL_{t}}_{\text{reflect when } X_{t} \notin U}
+    \end{equation}
+    with boundary distributions $X_{0} \sim \mu_{0}$ and $X_{T} \sim \mu_{T}$.
+\end{itemize}
+
+
+
+\end{frame}
+
+
+\begin{frame}{Algorithm}
+
+
+
+For $n=1,2,...$
+\begin{align*}
+\Phi _{t}^{n+1} & \leftarrow \mathcal{K}_{s,T}^{n} s^{n}\\
+\hat{\Phi }_{t}^{n+1} & \leftarrow \left(\mathcal{K}_{0,t}^{n}\right)^{\dagger }\frac{\mu _{0}}{\Phi _{0}^{n+1}}\\
+s^{n+1} & \leftarrow \frac{\mu _{T}}{\hat{\Phi }_{T}^{n+1}}\\
+\rho _{t}^{n+1} & \leftarrow \hat{\Phi }_{t}^{n+1} \Phi _{t}^{n+1}
+\end{align*}
+
+
+where $\mathcal{K}_{0,T}$ propagate PDE backward from $T\rightarrow 0$
+\end{frame}
+
+
+
+
+
+
+
+
+
+\begin{frame}
+
+
+\begin{itemize}
+
+
+\item Translate pathwise constraint $X_{t}$ in \eqref{eq:controlled_sde} controlled Fokker-Plank, i.e. the curve $\rho _{t}^{\Gamma } ,0\leqslant t\leqslant T$ must satisfies Fokker-Planck PDEs (with appropriate boundary condition): $\partial _{t} \rho =-\nabla \cdot ( b[ \rho ] \rho +\alpha \rho ) +\Delta \rho $.
+
+\vspace{1em}
+\item By Lagrange multiplier, the optimality condition is given by system of \textbf{\textit{forward-backward PDEs (FB-PDEs)}}
+\end{itemize}
+
+
+
+
+
+\end{frame}
+
+
+
+
+
+\begin{frame}{}
+    \begin{proposition}[1st-order necessary condition for~\eqref{eq:optimize_this_mam}]
+
+        At an optimum, $\rho^*=\Phi\hat\Phi$ and
+        $\alpha^*=\nabla\log\Phi$. The two factors satisfy
+        \[
+        \begin{aligned}
+        -\partial_t\Phi
+        &= \textcolor{blue}{b[\rho^*]}\cdot\nabla\Phi
+            +\kappa\Delta\Phi-\textcolor{red}{V}\Phi
+            && \text{(backward)},\\
+        \partial_t\hat\Phi
+        &= -\nabla\cdot(\textcolor{blue}{b[\rho^*]}\hat\Phi)
+            +\kappa\Delta\hat\Phi-\textcolor{red}{V}\hat\Phi
+            && \text{(forward)}.
+        \end{aligned}
+        \]
+        At the endpoints, $\Phi_0\hat\Phi_0=\rho_0$ and
+        $\Phi_T\hat\Phi_T=\rho_T$. On the reflecting boundary,
+        $\partial_n\Phi=0$ and
+        $(b[\rho^*]\hat\Phi-\kappa\nabla\hat\Phi)\cdot n=0$.
+        \end{proposition}
+
+\end{frame}
+
+    
+
+
+\begin{frame}
+
+
+    \begin{itemize}
+    \item Here the reaction term
+
+        \begin{gather} \textstyle
+        V(t,x)=\underbrace{\left. \partial _{r}\bigl[ r\cdot c(x,r)\bigr]\right| _{r=\rho _{t}^{*} (x)}}_{\text{density penalty}}\\
+        \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ -\underbrace{\int _{E} \delta _{\rho } b(t,y,\rho _{t}^{*} ;x)\cdot \nabla \log \Phi (t,y)\ \rho _{t}^{*} (y)\ dy}_{\text{mean-field drift feedback}} . \notag
+        \end{gather}
+    \item \textbf{Nature:}
+    \begin{itemize}
+    \item nonlinear coupled with unknown $\rho $, nonlocal by $V$, no explicit initial/terminal values (requires constraint for entire $( t,x)$ system at once). Cannot be solved independently
+    \end{itemize}
+    \item \textbf{Requires additionally:}
+    \begin{itemize}
+    \item Conservation (therefore adjointness), i.e. $\frac{d}{dt}\int _{U} \Phi \hat{\Phi } \ =0$, positivity, and
+    \end{itemize}
+    \end{itemize}
+
+
+
+
+\end{frame}
+
+
+
+
+
+
+
+\begin{frame}{Background: Picard Iterate key idea}
+    
+
+\begin{itemize}
+\item Picard iterate; take $( \partial _{t} +u\nabla ) u=0$ is nonlinear, do this instead:
+\item Solve: for $n=1,...,N_{\text{iter}}$: \ \ \ \ $\left( \partial _{t} +u^{n} \nabla \right) u^{n+1} =0$. 
+\item Notice each PDE's iterate is linear. 
+\item Suppose letting $\mathrm{T}\left( u^{n}\right) =u^{n+1}$, then $u^{n}\rightarrow u^{*}$ a fixed-point. 
+\end{itemize}
+
+
+
+
+\end{frame}
+
+
+
+\begin{frame}{Sinkhorn on four paths}
+\small
+Rows give $X_0$, columns give $X_1$, both in the order $H,T$.
+Take
+\[
+ \mathbf Q=\begin{pmatrix}.4&.1\\.1&.4\end{pmatrix},
+ \qquad \bv\mu_0=(.6,.4)^\top,\qquad \bv\mu_1=(.3,.7)^\top .
+\]
+The optimizer has entries $M^*_{ij}=f_iQ_{ij}g_j$. Starting with
+$\mathbf g^0=\mathbf1$, alternate the entrywise scalings
+\[
+ \mathbf f^{j+1}=\frac{\bv\mu_0}{\mathbf Q\mathbf g^j},
+ \qquad
+ \mathbf g^{j+1}=\frac{\bv\mu_1}{\mathbf Q^\top\mathbf f^{j+1}} .
+\]
+
+\centering
+\begin{tabular}{@{}lccc@{}}
+Update & Current table & Row sums & Column sums\\\midrule
+Rows 1
+ & $\bigl(\begin{smallmatrix}.480&.120\\.080&.320\end{smallmatrix}\bigr)$
+ & $(.600,.400)$ & $(.560,.440)$\\
+Columns 1
+ & $\bigl(\begin{smallmatrix}.257&.191\\.043&.509\end{smallmatrix}\bigr)$
+ & $(.448,.552)$ & $(.300,.700)$\\
+Rows 2
+ & $\bigl(\begin{smallmatrix}.344&.256\\.031&.369\end{smallmatrix}\bigr)$
+ & $(.600,.400)$ & $(.375,.625)$\\
+Columns 2
+ & $\bigl(\begin{smallmatrix}.275&.287\\.025&.413\end{smallmatrix}\bigr)$
+ & $(.562,.438)$ & $(.300,.700)$
+\end{tabular}
+\end{frame}
+
+
+
+
+
+
+
+\begin{frame}{backward step}
+
+
+\begin{itemize}
+\item In our case with $b$ and $V$: \begin{equation}
+-\partial _{t} \Phi ^{n+1} =\underbrace{b\left[ \rho ^{n}\right]^{\top } \nabla \Phi ^{n+1} +\Delta \Phi ^{n+1}}_{\text{advect-diffuse} \ \mathcal{U}} -\underbrace{\Phi \cdot V\left[ \Phi ^{n} ,\rho ^{n}\right]}_{\text{react} \ \mathcal{R}}
+\end{equation}
+\item Let $\mathcal{K}_{s,t}^{n}$ propagate backward from $t\rightarrow s$, i.e. \begin{equation*}
+\mathcal{K}_{s,t}^{n} \Phi _{t} =\Phi _{s}
+\end{equation*}
+
+
+
+\end{itemize}
+
+
+\end{frame}
+
+
+\begin{frame}{small step}
+
+
+\begin{itemize}
+\item Using Strang Splitting: \begin{equation}
+\mathcal{K}_{t_{k} ,t_{k+1}} \approx \mathcal{R}_{k}\mathcal{U}_{k}\mathcal{R}_{k+1} ,\ \ \ \ \ \ \text{i.e.} \ \ \ \ \ \ \ \Phi _{k+1}\xrightarrow{\mathcal{R}_{k+1}}\xrightarrow{\mathcal{U}_{k}}\xrightarrow{\mathcal{R}_{k}} \Phi _{k}
+\end{equation}
+
+
+
+\item Here \textbf{reaction} $\mathcal{R}$ acts pointwise (ODE!): \begin{equation*}
+\mathcal{R}_{k} \eta =e^{-\Delta tV_{k} /2} \eta 
+\end{equation*}
+\item \textbf{Advection-diffusion}: \begin{equation}
+\mathcal{U}_{t_{k} ,t_{k+1}}[ \eta ]( x) =\mathbb{E}^{\text{ref}}[ \eta ( X_{t_{k+1}}) | X_{t_{k}} =x]
+\end{equation}
+\item \textit{Semi-Lagrangian : "approximate this expectation"}
+\item (Note) The forward one is directly follow similarly.
+
+
+\end{itemize}
+
+
+
+
+\end{frame}
+
+
+\begin{frame}{Imposing the endpoints}
+Recall the matrix scaling $M^*_{ij}=f_iQ_{ij}g_j$. \textit{Now do exactly
+the same thing with the frozen PDE propagator.}
+
+Given a terminal guess $\Phi_T=s^n$, fit the initial endpoint:
+\[
+ a^{n+1}=\frac{\mu_0}{\mathcal K_{0,T}^n s^n}.
+\]
+Propagate this initial factor forward and fit the terminal endpoint:
+\[
+ \Ph_T^{n+1}=(\mathcal K_{0,T}^n)^\dagger a^{n+1},
+ \qquad
+ s^{n+1}=\frac{\mu_T}{\Ph_T^{n+1}} .
+\]
+All divisions act pointwise.
+
+
+
+
+\end{frame}
+
+
+
+\begin{frame}{Key difference} 
+	 
+	 
+\begin{itemize}
+\item Inspired by, and adjacent to "Nested Sinkhorn", but the make seperate loop for $b[ \rho ]$ and reaction $V$ , and our scheme can handle more general drift class, and only one loop. 
+\end{itemize}
+
+
+
+\end{frame}
+
+
+
+
+\begin{frame}{Space discretization: one vertex, nine trial points}
+Start at vertex $\bv x_i$. Move the center by the frozen drift:
+\[
+ \bv c_i=\bv x_i+\Delta t\,\bv b_k(\bv x_i).
+\]
+Use three Gaussian quadrature points in each coordinate:
+\[
+ (\xi_1,\xi_2,\xi_3)=(-\sqrt3,0,\sqrt3),\qquad
+ (w_1,w_2,w_3)=(1/6,2/3,1/6).
+\]
+Their nine combinations give the trial points
+\[
+ \bv y_i^{ab}
+ =\bv c_i+\sqrt{2\kappa\Delta t}\,(\xi_a,\xi_b)^\top,
+ \qquad\text{weight }w_aw_b .
+\]
+Trace each segment from $\bv x_i$. If it hits a wall, reflect the
+remaining displacement. Call the resulting point $\bar{\bv y}_i^{ab}$.
+\end{frame}
+
+
+\begin{frame}{Reflected semi-Lagrangian step}
+\centering
+\resizebox{!}{.53\textheight}{%
+\begin{tikzpicture}[font=\scriptsize,>={Stealth[length=2mm]}]
+\begin{scope}[rotate=30]
+  \coordinate (x0) at (0,0);
+  \coordinate (x1) at (0,4);
+  \coordinate (x2) at (4,-4);
+  \coordinate (x3) at (4,0);
+  \coordinate (q)  at (4,-1);
+  \coordinate (y)  at (6,-1.5);
+  \coordinate (z)  at (4,-1.5);
+  \coordinate (yr) at (2,-1.5);
+
+  \fill[gray!10] (x0)--(x1)--(x3)--cycle;
+  \fill[gray!20] (x0)--(x3)--(x2)--cycle;
+  \draw[gray!80!black] (x0)--(x1)--(x3)--(x2)--cycle (x0)--(x3);
+  \draw[very thick] (x3)--(x2);
+  \node at (1.2,1.6) {$K_0$};
+  \node at (3.1,-2.9) {$K_1$};
+
+  \draw[gray,densely dotted,thick] (x0)--(yr)--(x2);
+  \draw[gray,densely dotted,thick] (x3)--(yr);
+  \draw[red!75!black,thick,->] (x0)--(q)
+      node[midway,above,sloped] {trial step};
+  \draw[red!75!black,thick,dashed,->] (q)--(y)
+      node[midway,above,sloped] {outside};
+  \draw[blue!75!black,very thick,->] (y)--(z)
+      node[midway,below,sloped] {$d=2$};
+  \draw[green!45!black,very thick,->] (z)--(yr)
+      node[midway,below,sloped] {$d=2$};
+  \draw[thick,->] (4,-2.8)--(4.85,-2.8) node[right] {$\bv n$};
+
+  \fill (x0) circle (1.5pt) node[left] {$\bv x_0,\eta_0$};
+  \fill (x1) circle (1.5pt) node[above left] {$\bv x_1,\eta_1$};
+  \fill (x2) circle (1.5pt) node[below right] {$\bv x_2,\eta_2$};
+  \fill (x3) circle (1.5pt) node[above] {$\bv x_3,\eta_3$};
+  \fill (q) circle (1.5pt) node[above left] {$\bv q$};
+  \fill (y) circle (1.5pt) node[right] {$\bv y=(6,-3/2)$};
+  \fill (z) circle (1.5pt) node[below right] {$\bv z$};
+  \fill (yr) circle (1.5pt) node[below left] {$\bar{\bv y}=(2,-3/2)$};
+\end{scope}
+\end{tikzpicture}}
+
+\small
+\[
+ \bar{\bv y}=\bv y-2d\,\bv n,\qquad
+ d=(\bv y-\bv z)\cdot\bv n .
+\]
+Inside $K_1$, interpolate:
+$\displaystyle
+ \eta_h(\bar{\bv y})=\tfrac12\eta_0+\tfrac38\eta_2+\tfrac18\eta_3$.
+\end{frame}
+
+
+\begin{frame}{From the two triangles to the matrix $\bv\Pi_k$}
+\small
+Order the four nodal values as
+$\bv\eta=(\eta_0,\eta_1,\eta_2,\eta_3)^\top$.
+
+\begin{itemize}
+ \item The point in the diagram contributes the interpolation row
+ \[
+  (\tfrac12,0,\tfrac38,\tfrac18)\bv\eta
+  =\tfrac12\eta_0+\tfrac38\eta_2+\tfrac18\eta_3 .
+ \]
+ \item From each starting vertex $\bv x_i$, average the nine
+ interpolation rows with their quadrature weights:
+ \[
+  (p_{i0},p_{i1},p_{i2},p_{i3})
+   =\sum_{a,b=1}^3 w_aw_b\,\bv\ell_i^{ab}.
+ \]
+\end{itemize}
+\[
+ \underbrace{\begin{pmatrix}
+ p_{00}&p_{01}&p_{02}&p_{03}\\
+ p_{10}&p_{11}&p_{12}&p_{13}\\
+ p_{20}&p_{21}&p_{22}&p_{23}\\
+ p_{30}&p_{31}&p_{32}&p_{33}
+ \end{pmatrix}}_{\bv\Pi_k\ (4\times4)}
+ \underbrace{\begin{pmatrix}\eta_0\\\eta_1\\\eta_2\\\eta_3\end{pmatrix}}_{4\times1}
+ =
+ \underbrace{\begin{pmatrix}
+ \sum_jp_{0j}\eta_j\\ \sum_jp_{1j}\eta_j\\
+ \sum_jp_{2j}\eta_j\\ \sum_jp_{3j}\eta_j
+ \end{pmatrix}}_{4\times1}.
+\]
+\end{frame}
+
+
+
+
+
+\begin{frame}{Algorithm}
+    \small
+    \textbf{Input:} positive endpoint densities, mesh, $\Delta t$, damping $\theta$, and tolerances. Initialize positive factors, $s^0$, and a unit-mass density curve.
+    \begin{enumerate}
+    \item Compute $b_k^n$, $V_k^n$, and the matrices $R_k^n$, $\Pi_k^n$.
+    \item Set $\Phi_{N_t}^{n+1}=s^n$; for $k=N_t-1,\ldots,0$,
+    \[\Phi_k^{n+1}=R_k^n\Pi_k^nR_{k+1}^n\Phi_{k+1}^{n+1}.\]
+    \item Set $\Ph_0^{n+1}=\mu_0/\Phi_0^{n+1}$; for $k=0,\ldots,N_t-1$,
+    \[\Ph_{k+1}^{n+1}=R_{k+1}^n(\Pi_k^n)^\dagger R_k^n\Ph_k^{n+1}.\]
+    \item Update $s^{n+1}=\mu_T/\Ph_{N_t}^{n+1}$ and $p_k^{n+1}=\Phi_k^{n+1}\Ph_k^{n+1}$.
+    \item Relax $\rho_k^{n+1}=(1-\theta)\rho_k^n+\theta p_k^{n+1}$ 
+    \end{enumerate}
+    % A useful undamped residual is max_k ||p_k^{n+1}-rho_k^n||_{1,M}.
+    % The terminal residual is ||p_{N_t}^{n+1}-mu_T||_{1,M}.
+    % Logarithmic factors can be used to stabilize the implementation.
+\end{frame}
+
+
+
+\begin{frame}{Experiments}
+
+    \begin{table}[htbp]
+        \centering\footnotesize
+        \setlength{\tabcolsep}{4pt}
+        \begin{tabular}{rcccc}
+        \toprule
+        $n$ & $D_n$ & $q_n$ & $\|p_T^n-\mu_{\rm targ}\|_{1,m}$ & $\mathrm{SW}_2(p_T^n,\mu_{\rm targ})$ \\
+        \midrule
+        \SlideMFRMazeRows
+        \bottomrule
+        \end{tabular}
+        \caption{Fixed-point iterates on the maze.}
+        \label{tab:maze_convergence}
+    \end{table}
+
+
+
+\end{frame}
+
+
+\begin{frame}{Experiments}
+
+    \begin{figure}[htbp]
+        \centering\includegraphics[width=1\linewidth]{src/figures/interval_convergence.png}
+        \caption{Four interval regimes. The left panel shows the change between successive matched densities, $\|p^n-p^{n-1}\|_{*,1}$. The right panel shows the terminal log-scaling increment, $\|\log s^n-\log s^{n-1}\|_\infty$. Each curve ends at its last computed sweep.}
+        \label{fig:1d_diagnostics}
+    \end{figure}
+
+
+
+\end{frame}
+
+
+
+
+\begin{frame}
+
+    \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.76\linewidth]{src/results/particles_2x2_model_wall.png}\\[2pt]
+    \includegraphics[width=1\linewidth]{src/results/convergence_models_bw.png}
+    \caption{Wall-weighted model at $t=0,0.32,0.66,1$ (top) and convergence histories of all four benchmark models (bottom). The wall panels show the last available sweep.}
+    \label{fig:wall-benchmark}
+    \end{figure}
+
+\end{frame}
+
+
+\begin{frame}{Conclusion}
+    \begin{itemize}
+    \item Numerical solution to density-penalized Schr\"odinger bridge with
+    McKean--Vlasov drift and Skorakhod normal reflection, and developed a
+    single-loop Picard--Sinkhorn solver using reflected semi-Lagrangian
+    steps on $P_1$ finite elements.
+
+    \item The lumped-mass adjoint in the forward sweep preserves
+    the total mass of $\Phi\hat{\Phi}$ across time slices.
+
+    \item All three drift models met the
+    $10^{-5}$ stopping tolerances in $14$ sweeps. For the convolution
+    model, the terminal error was $1.35\times10^{-7}$ in lumped $L^1$,
+    and all $1600$ simulated terminal positions lay in the domain.
+
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Limitations and future work}
+    \begin{itemize}
+
+    \item Derive an error estimate for the
+    coupled reflected scheme and a contraction bound for the damped
+    Picard map, especially at small $\kappa$ or large $|\gamma|$.
+
+    \item 
+    Compare with proximal, Newton, and finite-difference solvers.
+    On quasi-uniform meshes, the vertex count grows as $O(h^{-d})$,
+    and instead using mesh-free or neural approximations.
+
+    \item Explore how the density
+    penalty can be represented at the particle level.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+
+    \begin{center}
+        \Large{Ending}
+    \end{center}
+
+\end{frame}
 
 \end{document}
